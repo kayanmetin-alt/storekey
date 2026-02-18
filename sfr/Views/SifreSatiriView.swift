@@ -1,0 +1,76 @@
+//
+//  SifreSatiriView.swift
+//  sfr
+//
+//  Password row view component
+//
+
+import SwiftUI
+
+// MARK: - Password Row View
+struct SifreSatiriView: View {
+    let kayit: SifreKaydi
+    @Binding var acikKayitID: UUID?
+    var listedeGizli: Bool
+    var bildirimTetikle: () -> Void
+    
+    var buSatirAcik: Bool {
+        acikKayitID == kayit.id
+    }
+    
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(kayit.siteAdi)
+                    .font(.headline)
+                
+                if !listedeGizli || buSatirAcik {
+                    Text(decryptPassword() ?? "Hata")
+                        .font(.monospaced(.subheadline)())
+                        .foregroundColor(.blue)
+                } else {
+                    Text("••••••")
+                        .foregroundColor(.gray)
+                }
+            }
+            
+            Spacer()
+            
+            Button(action: {
+                if let pass = decryptPassword() {
+                    UIPasteboard.general.string = pass
+                    bildirimTetikle()
+                }
+            }) {
+                Image(systemName: "doc.on.doc")
+                    .foregroundColor(.blue)
+                    .padding(8)
+                    .background(Color.blue.opacity(0.1))
+                    .clipShape(Circle())
+            }
+            .buttonStyle(BorderlessButtonStyle())
+            
+            if listedeGizli {
+                Button(action: {
+                    withAnimation {
+                        acikKayitID = buSatirAcik ? nil : kayit.id
+                    }
+                }) {
+                    Image(systemName: buSatirAcik ? "eye.slash" : "eye")
+                        .foregroundColor(.gray)
+                        .padding(8)
+                }
+                .buttonStyle(BorderlessButtonStyle())
+            }
+        }
+        .contentShape(Rectangle())
+    }
+    
+    private func decryptPassword() -> String? {
+        do {
+            return try CryptoHelper.shared.decrypt(kayit.sifreliVeri)
+        } catch {
+            return nil
+        }
+    }
+}

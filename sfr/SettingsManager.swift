@@ -1,0 +1,171 @@
+//
+//  SettingsManager.swift
+//  sfr
+//
+//  Centralized settings management
+//
+
+import Foundation
+import SwiftUI
+import Combine
+
+// MARK: - Settings Manager
+class SettingsManager: ObservableObject {
+    static let shared = SettingsManager()
+    
+    private let userDefaults = UserDefaults.standard
+    private var isLoadingSettings = false
+    
+    private init() {
+        // Load values from UserDefaults
+        loadSettings()
+    }
+    
+    private func loadSettings() {
+        isLoadingSettings = true
+        defer { isLoadingSettings = false }
+        
+        uygulamaKuruldu = userDefaults.bool(forKey: UserDefaultsKeys.uygulamaKuruldu)
+        faceIdKullan = userDefaults.bool(forKey: UserDefaultsKeys.faceIdKullan)
+        guvenlikKilidiAktif = userDefaults.bool(forKey: UserDefaultsKeys.guvenlikKilidiAktif)
+        otomatikKilitAktif = userDefaults.bool(forKey: UserDefaultsKeys.otomatikKilitAktif)
+        yanlisGirisSayisi = userDefaults.integer(forKey: UserDefaultsKeys.yanlisGirisSayisi)
+        kilitBitisZamani = userDefaults.double(forKey: UserDefaultsKeys.kilitBitisZamani)
+        guvenlikSorusu = userDefaults.string(forKey: UserDefaultsKeys.guvenlikSorusu) ?? ""
+        guvenlikCevabi = userDefaults.string(forKey: UserDefaultsKeys.guvenlikCevabi) ?? ""
+        kurtarmaYanlisSayisi = userDefaults.integer(forKey: UserDefaultsKeys.kurtarmaYanlisSayisi)
+        kurtarmaKilitBitis = userDefaults.double(forKey: UserDefaultsKeys.kurtarmaKilitBitis)
+        eskiSifreleriSakla = userDefaults.bool(forKey: UserDefaultsKeys.eskiSifreleriSakla)
+        listedeGizli = userDefaults.bool(forKey: UserDefaultsKeys.listedeGizli)
+    }
+    
+    // MARK: - Setup
+    @Published var uygulamaKuruldu = false {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(uygulamaKuruldu, forKey: UserDefaultsKeys.uygulamaKuruldu)
+        }
+    }
+    
+    // MARK: - Security Settings
+    @Published var faceIdKullan = true {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(faceIdKullan, forKey: UserDefaultsKeys.faceIdKullan)
+        }
+    }
+    @Published var guvenlikKilidiAktif = false {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(guvenlikKilidiAktif, forKey: UserDefaultsKeys.guvenlikKilidiAktif)
+        }
+    }
+    @Published var otomatikKilitAktif = true {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(otomatikKilitAktif, forKey: UserDefaultsKeys.otomatikKilitAktif)
+        }
+    }
+    
+    // MARK: - Lockout Settings
+    @Published var yanlisGirisSayisi = 0 {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(yanlisGirisSayisi, forKey: UserDefaultsKeys.yanlisGirisSayisi)
+        }
+    }
+    @Published var kilitBitisZamani: Double = 0 {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(kilitBitisZamani, forKey: UserDefaultsKeys.kilitBitisZamani)
+        }
+    }
+    
+    // MARK: - Recovery Settings
+    @Published var guvenlikSorusu: String = "" {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(guvenlikSorusu, forKey: UserDefaultsKeys.guvenlikSorusu)
+        }
+    }
+    @Published var guvenlikCevabi: String = "" {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(guvenlikCevabi, forKey: UserDefaultsKeys.guvenlikCevabi)
+        }
+    }
+    @Published var kurtarmaYanlisSayisi = 0 {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(kurtarmaYanlisSayisi, forKey: UserDefaultsKeys.kurtarmaYanlisSayisi)
+        }
+    }
+    @Published var kurtarmaKilitBitis: Double = 0 {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(kurtarmaKilitBitis, forKey: UserDefaultsKeys.kurtarmaKilitBitis)
+        }
+    }
+    
+    // MARK: - Display Settings
+    @Published var eskiSifreleriSakla = false {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(eskiSifreleriSakla, forKey: UserDefaultsKeys.eskiSifreleriSakla)
+        }
+    }
+    @Published var listedeGizli = true {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(listedeGizli, forKey: UserDefaultsKeys.listedeGizli)
+        }
+    }
+    
+    // MARK: - Helper Methods
+    func resetLockoutCounters() {
+        yanlisGirisSayisi = 0
+        kurtarmaYanlisSayisi = 0
+        kilitBitisZamani = 0
+        kurtarmaKilitBitis = 0
+    }
+    
+    func incrementFailedAttempts() {
+        yanlisGirisSayisi += 1
+        if yanlisGirisSayisi >= AppConstants.maxFailedAttempts {
+            kilitBitisZamani = Date().timeIntervalSince1970 + AppConstants.lockoutDuration
+        }
+    }
+    
+    func incrementRecoveryAttempts() {
+        kurtarmaYanlisSayisi += 1
+        let cezaSuresi = Double((kurtarmaYanlisSayisi - 2) * Int(AppConstants.recoveryLockoutBaseDuration))
+        if cezaSuresi > 0 {
+            kurtarmaKilitBitis = Date().timeIntervalSince1970 + cezaSuresi
+        }
+    }
+    
+    func isSystemLocked() -> (locked: Bool, remainingSeconds: Int) {
+        guard guvenlikKilidiAktif else {
+            return (false, 0)
+        }
+        
+        let now = Date().timeIntervalSince1970
+        if now < kilitBitisZamani {
+            return (true, Int(kilitBitisZamani - now))
+        } else {
+            if yanlisGirisSayisi > 0 {
+                yanlisGirisSayisi = 0
+            }
+            return (false, 0)
+        }
+    }
+    
+    func isRecoveryLocked() -> (locked: Bool, remainingSeconds: Int) {
+        let now = Date().timeIntervalSince1970
+        if kurtarmaKilitBitis == 0 || now >= kurtarmaKilitBitis {
+            return (false, 0)
+        } else {
+            return (true, Int(kurtarmaKilitBitis - now))
+        }
+    }
+}

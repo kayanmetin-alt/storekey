@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		6112B4042F0D5AFA008CFE70 /* sfr.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = sfr.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6112B4042F0D5AFA008CFE70 /* Şifre Kasası.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Şifre Kasası.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -40,7 +40,7 @@
 		6112B4052F0D5AFA008CFE70 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				6112B4042F0D5AFA008CFE70 /* sfr.app */,
+				6112B4042F0D5AFA008CFE70 /* Şifre Kasası.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +48,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		6112B4032F0D5AFA008CFE70 /* sfr */ = {
+		6112B4032F0D5AFA008CFE70 /* Şifre Kasası */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 6112B4112F0D5AFA008CFE70 /* Build configuration list for PBXNativeTarget "sfr" */;
+			buildConfigurationList = 6112B4112F0D5AFA008CFE70 /* Build configuration list for PBXNativeTarget "Şifre Kasası" */;
 			buildPhases = (
 				6112B4002F0D5AFA008CFE70 /* Sources */,
 				6112B4012F0D5AFA008CFE70 /* Frameworks */,
@@ -63,11 +63,11 @@
 			fileSystemSynchronizedGroups = (
 				6112B4062F0D5AFA008CFE70 /* sfr */,
 			);
-			name = sfr;
+			name = "Şifre Kasası";
 			packageProductDependencies = (
 			);
 			productName = sfr;
-			productReference = 6112B4042F0D5AFA008CFE70 /* sfr.app */;
+			productReference = 6112B4042F0D5AFA008CFE70 /* Şifre Kasası.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -85,12 +85,15 @@
 					};
 				};
 			};
-			buildConfigurationList = 6112B3FF2F0D5AFA008CFE70 /* Build configuration list for PBXProject "sfr" */;
-			developmentRegion = en;
+			buildConfigurationList = 6112B3FF2F0D5AFA008CFE70 /* Build configuration list for PBXProject "Şifre Kasası" */;
+			developmentRegion = tr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
+				tr,
+				de,
+				es,
 			);
 			mainGroup = 6112B3FB2F0D5AFA008CFE70;
 			minimizedProjectReferenceProxies = 1;
@@ -99,7 +102,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				6112B4032F0D5AFA008CFE70 /* sfr */,
+				6112B4032F0D5AFA008CFE70 /* Şifre Kasası */,
 			);
 		};
 /* End PBXProject section */
@@ -184,6 +187,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -240,6 +244,7 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -249,10 +254,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = sfr/sfr.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZX94LAT88X;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = StoreKey;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "To securely unlock your vault.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -271,7 +281,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -280,10 +290,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = sfr/sfr.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = ZX94LAT88X;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = StoreKey;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "To securely unlock your vault.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -302,14 +317,14 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		6112B3FF2F0D5AFA008CFE70 /* Build configuration list for PBXProject "sfr" */ = {
+		6112B3FF2F0D5AFA008CFE70 /* Build configuration list for PBXProject "Şifre Kasası" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6112B40F2F0D5AFA008CFE70 /* Debug */,
@@ -318,7 +333,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		6112B4112F0D5AFA008CFE70 /* Build configuration list for PBXNativeTarget "sfr" */ = {
+		6112B4112F0D5AFA008CFE70 /* Build configuration list for PBXNativeTarget "Şifre Kasası" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6112B4122F0D5AFA008CFE70 /* Debug */,
