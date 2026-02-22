@@ -17,13 +17,17 @@ final class SifreKaydi {
     var tarih: Date
     var gecmisSifreler: [String] = []
     var sira: Int = 0
+    var silindiMi: Bool = false
+    var silinmeTarihi: Date?
+    var grupEmoji: String = "📄"
     
-    init(siteAdi: String, sifreliVeri: String, sira: Int = 0) {
+    init(siteAdi: String, sifreliVeri: String, sira: Int = 0, grupEmoji: String = "📄") {
         self.id = UUID()
         self.siteAdi = siteAdi
         self.sifreliVeri = sifreliVeri
         self.tarih = Date()
         self.gecmisSifreler = []
         self.sira = sira
+        self.grupEmoji = grupEmoji
     }
 }

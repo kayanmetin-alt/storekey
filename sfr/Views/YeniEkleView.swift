@@ -12,9 +12,11 @@ import SwiftData
 struct YeniEkleView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var context
+    @StateObject private var settings = SettingsManager.shared
     
     @State private var ad = ""
     @State private var pass = ""
+    @State private var seciliGrupEmoji = "📄"
     @State private var gizle = true
     @State private var errorMessage = ""
     @State private var isLoading = false
@@ -42,6 +44,26 @@ struct YeniEkleView: View {
                     .font(.system(size: 18, weight: .medium, design: .monospaced))
                     .frame(height: 35)
                     .autocorrectionDisabled()
+                }
+                
+                Section(header: Text("Grup")) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(kullanilabilirEmojiler, id: \.self) { emoji in
+                                Button {
+                                    seciliGrupEmoji = emoji
+                                } label: {
+                                    Text(emoji)
+                                        .font(.title2)
+                                        .frame(width: 44, height: 44)
+                                        .background(seciliGrupEmoji == emoji ? Color.blue.opacity(0.2) : Color.gray.opacity(0.1))
+                                        .clipShape(Circle())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
                 }
                 
                 Section {
@@ -106,11 +128,18 @@ struct YeniEkleView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
+                if !kullanilabilirEmojiler.contains(seciliGrupEmoji) {
+                    seciliGrupEmoji = kullanilabilirEmojiler.first ?? "📄"
+                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     focusedField = .name
                 }
             }
         }
+    }
+    
+    private var kullanilabilirEmojiler: [String] {
+        !settings.seciliEmojiler.isEmpty ? settings.seciliEmojiler : SifreGrubu.varsayilanGruplar.map(\.emoji)
     }
     
     private func kaydet() {
@@ -129,7 +158,7 @@ struct YeniEkleView: View {
                 let sira = mevcutSayi ?? 0
                 
                 await MainActor.run {
-                    context.insert(SifreKaydi(siteAdi: ad, sifreliVeri: enc, sira: sira))
+                    context.insert(SifreKaydi(siteAdi: ad, sifreliVeri: enc, sira: sira, grupEmoji: seciliGrupEmoji))
                     isLoading = false
                     dismiss()
                 }

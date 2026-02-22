@@ -3,11 +3,39 @@ import SwiftData
 
 @main
 struct SifreKutusuApp: App {
+    let modelContainer: ModelContainer
+    
+    init() {
+        let iCloudAktif = UserDefaults.standard.object(forKey: UserDefaultsKeys.iCloudSyncEnabled) as? Bool ?? true
+        
+        do {
+            let config = ModelConfiguration(
+                isStoredInMemoryOnly: false,
+                cloudKitDatabase: iCloudAktif ? .automatic : .none
+            )
+            modelContainer = try ModelContainer(for: SifreKaydi.self, SifreAyraci.self, configurations: config)
+        } catch {
+            if iCloudAktif {
+                do {
+                    let localConfig = ModelConfiguration(
+                        isStoredInMemoryOnly: false,
+                        cloudKitDatabase: .none
+                    )
+                    modelContainer = try ModelContainer(for: SifreKaydi.self, SifreAyraci.self, configurations: localConfig)
+                    print("⚠️ iCloud yüklenemedi, yerel depolama kullanılıyor: \(error.localizedDescription)")
+                } catch {
+                    fatalError("ModelContainer oluşturulamadı: \(error)")
+                }
+            } else {
+                fatalError("ModelContainer oluşturulamadı: \(error)")
+            }
+        }
+    }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
-        // iCloud ayarlarını kaldırdık, sadece telefon hafızasını kullanacak
-        .modelContainer(for: SifreKaydi.self)
+        .modelContainer(modelContainer)
     }
 }

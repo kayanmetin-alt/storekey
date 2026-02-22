@@ -43,7 +43,10 @@ struct AyarlarView: View {
                 }
                 
                 if parolaDegistirmeAcik {
-                    Section(header: Text("Yeni Parola Bilgileri")) {
+                    Section(
+                        header: Text("Yeni Parola Bilgileri"),
+                        footer: Text("Parola değişince tüm kayıtlarınız yeni parola ile yeniden şifrelenir. Yeni cihazda bu yeni parolayı girmeniz gerekir. İşlem sırasında uygulamayı kapatmayın.")
+                    ) {
                         ZStack(alignment: .leading) {
                             if eskiParola.isEmpty {
                                 Text("Mevcut Parola")
@@ -98,15 +101,33 @@ struct AyarlarView: View {
                     }
                 }
                 
+                Section(header: Text("iCloud")) {
+                    NavigationLink {
+                        iCloudAyarView()
+                    } label: {
+                        Label("Veri iCloud'da Yedekle", systemImage: "icloud")
+                    }
+                }
+                
+                Section(header: Text("Kayıt Grupları"), footer: Text("Kayıt eklerken kullanılacak emojileri seçin. Seçili emojiler şifre satırlarında görünür.")) {
+                    NavigationLink {
+                        EmojiSecimView()
+                    } label: {
+                        Label("Emoji Seçimi", systemImage: "face.smiling")
+                    }
+                }
+                
+                Section(header: Text("Geri Dönüşüm Kutusu")) {
+                    NavigationLink {
+                        GeriDonusumView()
+                    } label: {
+                        Label("Silinen Şifreler (30 gün)", systemImage: "trash")
+                    }
+                }
+                
                 Section(header: Text("Destek")) {
                     Link(destination: URL(string: "mailto:\(AppConstants.supportEmail)")!) {
-                        HStack {
-                            Label("İletişim / Destek", systemImage: "envelope.fill")
-                            Spacer()
-                            Text(AppConstants.supportEmail)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
+                        Label("İletişim / Destek", systemImage: "envelope.fill")
                     }
                     Link(destination: URL(string: AppConstants.privacyPolicyURL)!) {
                         Label("Gizlilik Politikası", systemImage: "hand.raised.fill")
@@ -214,7 +235,13 @@ struct AyarlarView: View {
                     
                     Task {
                         do {
+                            try CryptoHelper.shared.reEncryptAllRecords(
+                                context: context,
+                                oldPassword: eskiParola,
+                                newPassword: yeniParola
+                            )
                             try CryptoHelper.shared.saveUserPassword(yeniParola)
+                            CryptoHelper.shared.setSession(fromPassword: yeniParola)
                             
                             await MainActor.run {
                                 mesaj = ""
@@ -266,6 +293,7 @@ struct AyarlarView: View {
                     
                     do {
                         try context.delete(model: SifreKaydi.self)
+                        try context.delete(model: SifreAyraci.self)
                         CryptoHelper.shared.resetKeychain()
                         settings.uygulamaKuruldu = false
                         anaParolaVarMi = false

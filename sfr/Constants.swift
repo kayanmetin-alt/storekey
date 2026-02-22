@@ -33,10 +33,62 @@ struct AppConstants {
     static let privacyPolicyURL = "https://sites.google.com/view/storekey-privacy"
 }
 
+// MARK: - Şifre Grupları (Emoji kategorileri)
+struct SifreGrubu: Identifiable {
+    let id: String
+    let emoji: String
+    let ad: String
+    
+    /// Varsayılan 18 kategori
+    static let varsayilanGruplar: [SifreGrubu] = [
+        SifreGrubu(id: "genel", emoji: "📄", ad: "Genel"),
+        SifreGrubu(id: "email", emoji: "✉️", ad: "E-posta"),
+        SifreGrubu(id: "sosyal", emoji: "👥", ad: "Sosyal Medya"),
+        SifreGrubu(id: "banka", emoji: "🏦", ad: "Banka / Finans"),
+        SifreGrubu(id: "kredikarti", emoji: "💳", ad: "Kredi Kartı"),
+        SifreGrubu(id: "alisveris", emoji: "🛒", ad: "Alışveriş"),
+        SifreGrubu(id: "streaming", emoji: "🎬", ad: "Yayın / Streaming"),
+        SifreGrubu(id: "is", emoji: "💼", ad: "İş / Profesyonel"),
+        SifreGrubu(id: "bulut", emoji: "☁️", ad: "Bulut Depolama"),
+        SifreGrubu(id: "oyun", emoji: "🎮", ad: "Oyun"),
+        SifreGrubu(id: "devlet", emoji: "🏛️", ad: "Devlet / Resmi"),
+        SifreGrubu(id: "saglik", emoji: "🏥", ad: "Sağlık"),
+        SifreGrubu(id: "seyahat", emoji: "✈️", ad: "Seyahat"),
+        SifreGrubu(id: "wifi", emoji: "📶", ad: "Wi-Fi / Ağ"),
+        SifreGrubu(id: "uygulama", emoji: "📱", ad: "Yazılım / Uygulama"),
+        SifreGrubu(id: "forum", emoji: "💬", ad: "Forum / Topluluk"),
+        SifreGrubu(id: "egitim", emoji: "📚", ad: "Eğitim"),
+        SifreGrubu(id: "kripto", emoji: "₿", ad: "Kripto / Cüzdan")
+    ]
+    
+    /// Ayarlarda gösterilecek tüm emojiler (kullanıcı seçer)
+    static let tumEmojiler: [String] = [
+        "📄", "✉️", "👥", "🏦", "💳", "🛒", "🎬", "💼", "☁️", "🎮",
+        "🏛️", "🏥", "✈️", "📶", "📱", "💬", "📚", "₿", "🔐", "🏠",
+        "💻", "🎵", "🎤", "📷", "🌐", "📞", "🔑", "⭐", "🌟", "🎯",
+        "💡", "📌", "📋", "🏷️", "🗂️", "📂", "🔒", "🛡️", "⚙️", "🎨",
+        "📺", "🎧", "📸", "🌍", "🏢", "💵", "💰", "📧", "🔔", "⏰"
+    ]
+    
+    static let tumGruplar = varsayilanGruplar
+    
+    static func grup(emoji: String) -> SifreGrubu {
+        varsayilanGruplar.first { $0.emoji == emoji } ?? varsayilanGruplar[0]
+    }
+}
+
 // MARK: - Keychain Tags
 struct KeychainTags {
     static let masterKeyTag = "com.sifrekutusu.keys.master"
     static let userPassTag = "com.sifrekutusu.auth.userpass"
+    /// Parola değişikliği yarım kalırsa kurtarma için (geçici)
+    static let pendingPasswordTag = "com.sifrekutusu.auth.pending"
+}
+
+// MARK: - Key Derivation
+struct KeyDerivation {
+    static let salt = "StoreKey.iCloud.V1"
+    static let iterations = 100_000
 }
 
 // MARK: - UserDefaults Keys
@@ -53,4 +105,7 @@ struct UserDefaultsKeys {
     static let kurtarmaKilitBitis = "kurtarmaKilitBitis"
     static let eskiSifreleriSakla = "eskiSifreleriSakla"
     static let listedeGizli = "listedeGizli"
+    static let seciliEmojiler = "seciliEmojiler"
+    static let iCloudSyncEnabled = "iCloudSyncEnabled"
+    static let sonYedeklemeTarihi = "sonYedeklemeTarihi"
 }

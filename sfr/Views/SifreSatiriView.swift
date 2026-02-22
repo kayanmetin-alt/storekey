@@ -12,10 +12,14 @@ struct SifreSatiriView: View {
     let kayit: SifreKaydi
     @Binding var acikKayitID: UUID?
     var listedeGizli: Bool
-    var bildirimTetikle: () -> Void
+    var bildirimTetikle: (String) -> Void
     
     var buSatirAcik: Bool {
         acikKayitID == kayit.id
+    }
+    
+    var sifreGorunur: Bool {
+        !listedeGizli || buSatirAcik
     }
     
     var body: some View {
@@ -36,10 +40,14 @@ struct SifreSatiriView: View {
             
             Spacer()
             
+            Text(kayit.grupEmoji.isEmpty ? "📄" : kayit.grupEmoji)
+                .font(.title3)
+                .frame(width: 32, height: 32)
+            
             Button(action: {
                 if let pass = decryptPassword() {
                     UIPasteboard.general.string = pass
-                    bildirimTetikle()
+                    bildirimTetikle("Kopyalandı")
                 }
             }) {
                 Image(systemName: "doc.on.doc")

@@ -6,10 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 import LocalAuthentication
 
 // MARK: - Login View
 struct GirisEkrani: View {
+    @Environment(\.modelContext) private var context
     @Binding var kilitAcildi: Bool
     @StateObject private var settings = SettingsManager.shared
     
@@ -115,6 +117,16 @@ struct GirisEkrani: View {
                         .cornerRadius(10)
                         .padding(.horizontal, 40)
                         
+                        if settings.faceIdKullan {
+                            Button {
+                                faceIDDene()
+                            } label: {
+                                Label("Face ID ile Tekrar Dene", systemImage: "faceid")
+                            }
+                            .foregroundColor(.blue)
+                            .padding(.top, 4)
+                        }
+                        
                         Button("Parolamı Unuttum") {
                             kurtarmaModu = true
                         }
@@ -127,6 +139,7 @@ struct GirisEkrani: View {
             }
         }
         .onAppear {
+            CryptoHelper.shared.recoverPendingPasswordChangeIfNeeded(context: context)
             if !lockoutStatus.locked && settings.faceIdKullan {
                 faceIDDene()
             }
@@ -165,6 +178,7 @@ struct GirisEkrani: View {
                 await MainActor.run {
                     if girilen == gercek {
                         settings.resetLockoutCounters()
+                        CryptoHelper.shared.setSession(fromPassword: girilen)
                         hideKeyboard()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                             kilitAcildi = true
@@ -215,8 +229,14 @@ struct GirisEkrani: View {
         ) { success, authenticationError in
             DispatchQueue.main.async {
                 if success {
-                    settings.resetLockoutCounters()
-                    kilitAcildi = true
+                    do {
+                        let pass = try CryptoHelper.shared.getUserPassword()
+                        settings.resetLockoutCounters()
+                        CryptoHelper.shared.setSession(fromPassword: pass)
+                        kilitAcildi = true
+                    } catch {
+                        // Parola alınamazsa Face ID ile açılamaz
+                    }
                 }
             }
         }

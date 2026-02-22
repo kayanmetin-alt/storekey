@@ -54,11 +54,10 @@ struct ContentView: View {
         }
         .onChange(of: kilitAcildi) { _, newValue in
             if newValue {
-                // Kasa açıldığında aktivite zamanını kaydet ve timer başlat
                 aktiviteKaydet()
                 baslatInactivityTimer()
             } else {
-                // Kasa kilitlendiğinde timer'ı durdur
+                CryptoHelper.shared.clearSession()
                 durdurInactivityTimer()
             }
         }
@@ -67,19 +66,31 @@ struct ContentView: View {
     // MARK: - Private Methods
     
     private func initializeApp() {
-        if !settings.uygulamaKuruldu {
-            CryptoHelper.shared.resetKeychain()
-            anaParolaVarMi = false
-            kontrolYapildi = true
-        } else {
-            do {
-                _ = try CryptoHelper.shared.getUserPassword()
+        if settings.uygulamaKuruldu {
+            var parolaAlindi = false
+            for _ in 0..<3 {
+                if (try? CryptoHelper.shared.getUserPassword()) != nil {
+                    parolaAlindi = true
+                    break
+                }
+            }
+            if parolaAlindi || CryptoHelper.shared.hasExistingAccount() {
                 anaParolaVarMi = true
-            } catch {
+            } else {
                 anaParolaVarMi = false
             }
             kontrolYapildi = true
+            return
         }
+        
+        if CryptoHelper.shared.hasExistingAccount() {
+            settings.uygulamaKuruldu = true
+            anaParolaVarMi = true
+        } else {
+            CryptoHelper.shared.resetKeychain()
+            anaParolaVarMi = false
+        }
+        kontrolYapildi = true
     }
     
     private func handleScenePhaseChange(_ newPhase: ScenePhase) {

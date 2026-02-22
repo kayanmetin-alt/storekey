@@ -37,6 +37,9 @@ class SettingsManager: ObservableObject {
         kurtarmaKilitBitis = userDefaults.double(forKey: UserDefaultsKeys.kurtarmaKilitBitis)
         eskiSifreleriSakla = userDefaults.bool(forKey: UserDefaultsKeys.eskiSifreleriSakla)
         listedeGizli = userDefaults.bool(forKey: UserDefaultsKeys.listedeGizli)
+        seciliEmojiler = (userDefaults.array(forKey: UserDefaultsKeys.seciliEmojiler) as? [String]) ?? SifreGrubu.varsayilanGruplar.map(\.emoji)
+        iCloudSyncEnabled = userDefaults.object(forKey: UserDefaultsKeys.iCloudSyncEnabled) as? Bool ?? true
+        sonYedeklemeTarihi = userDefaults.object(forKey: UserDefaultsKeys.sonYedeklemeTarihi) as? Date
     }
     
     // MARK: - Setup
@@ -118,6 +121,27 @@ class SettingsManager: ObservableObject {
         didSet {
             guard !isLoadingSettings else { return }
             userDefaults.set(listedeGizli, forKey: UserDefaultsKeys.listedeGizli)
+        }
+    }
+    
+    @Published var seciliEmojiler: [String] = SifreGrubu.varsayilanGruplar.map(\.emoji) {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(seciliEmojiler, forKey: UserDefaultsKeys.seciliEmojiler)
+        }
+    }
+    
+    // MARK: - iCloud Sync
+    @Published var iCloudSyncEnabled: Bool = true {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(iCloudSyncEnabled, forKey: UserDefaultsKeys.iCloudSyncEnabled)
+        }
+    }
+    @Published var sonYedeklemeTarihi: Date? = nil {
+        didSet {
+            guard !isLoadingSettings else { return }
+            userDefaults.set(sonYedeklemeTarihi, forKey: UserDefaultsKeys.sonYedeklemeTarihi)
         }
     }
     

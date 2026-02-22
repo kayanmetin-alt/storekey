@@ -53,6 +53,9 @@
         }
       }
     },
+    "•" : {
+
+    },
     "••••••" : {
       "comment" : "A placeholder text that appears when the password is hidden.",
       "localizations" : {
@@ -153,6 +156,18 @@
         }
       }
     },
+    "Ayraç Ekle" : {
+
+    },
+    "Ayracı Düzenle" : {
+
+    },
+    "Başlık" : {
+
+    },
+    "Başlık (isteğe bağlı)" : {
+
+    },
     "Bilgiler" : {
       "comment" : "A section header in the \"Duzenle\" view that translates to \"Info\".",
       "localizations" : {
@@ -227,6 +242,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta acción no se puede deshacer. Todas sus contraseñas se eliminarán permanentemente."
+          }
+        }
+      }
+    },
+    "Bu parola verilerinizi şifreler. Yeni cihazda aynı parolayı girerek iCloud yedeklerinize erişebilirsiniz." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Passwort verschlüsselt Ihre Daten. Verwenden Sie dasselbe Passwort auf einem neuen Gerät, um auf Ihre iCloud-Sicherungen zuzugreifen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This password encrypts your data. Use the same password on a new device to access your iCloud backups."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta contraseña cifra tus datos. Usa la misma contraseña en un dispositivo nuevo para acceder a tus copias de iCloud."
           }
         }
       }
@@ -326,6 +363,9 @@
         }
       }
     },
+    "Çöp Kutusu Boş" : {
+
+    },
     "Destek" : {
 
     },
@@ -374,6 +414,12 @@
           }
         }
       }
+    },
+    "Ekle" : {
+
+    },
+    "Emoji Seçimi" : {
+
     },
     "En az bir büyük harf gerekli" : {
       "comment" : "Password missing uppercase"
@@ -433,6 +479,9 @@
         }
       }
     },
+    "Face ID ile Tekrar Dene" : {
+
+    },
     "Geçersiz parola" : {
       "comment" : "Invalid password"
     },
@@ -462,6 +511,12 @@
         }
       }
     },
+    "Geri Dönüşüm Kutusu" : {
+
+    },
+    "Geri Yükle" : {
+
+    },
     "Giriş Yap" : {
       "comment" : "The text on a button that allows a user to log in.",
       "localizations" : {
@@ -486,6 +541,9 @@
       }
     },
     "Gizlilik Politikası" : {
+
+    },
+    "Grup" : {
 
     },
     "Güçlü bir ana parola belirleyin." : {
@@ -651,6 +709,94 @@
     },
     "Hesap kilitlendi" : {
       "comment" : "Account locked"
+    },
+    "iCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud ayarının geçerli olması için uygulamanın yeniden başlatılması gerekiyor. Uygulama şimdi kapanacak; lütfen tekrar açın." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App muss neu gestartet werden, damit die iCloud-Einstellung wirksam wird. Die App wird jetzt geschlossen; bitte öffnen Sie sie erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app must restart for the iCloud setting to take effect. The app will now close; please open it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app debe reiniciarse para que el ajuste de iCloud tenga efecto. La app se cerrará; ábrela de nuevo."
+          }
+        }
+      }
+    },
+    "iCloud Yedekleme" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Sicherung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Backup"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de iCloud"
+          }
+        }
+      }
+    },
+    "iCloud'da Yedekle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back Up to iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar en iCloud"
+          }
+        }
+      }
     },
     "İletişim / Destek" : {
 
@@ -839,6 +985,12 @@
         }
       }
     },
+    "Kayıt eklerken kullanılacak emojileri seçin. Seçili emojiler şifre satırlarında görünür." : {
+
+    },
+    "Kayıt Grupları" : {
+
+    },
     "Kayıtlarda Ara" : {
       "comment" : "A prompt for a searchable view.",
       "localizations" : {
@@ -867,6 +1019,7 @@
     },
     "Kopyalandı" : {
       "comment" : "A confirmation message that appears when a password is copied to the clipboard.",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -887,6 +1040,9 @@
           }
         }
       }
+    },
+    "Kullanmak istediğiniz emojilere dokunun. Seçili emojiler kayıt eklerken/düzenlerken görünecektir." : {
+
     },
     "Kurtarma Bilgileri" : {
       "comment" : "A section header that reads \"Recovery Information\".",
@@ -1049,6 +1205,28 @@
         }
       }
     },
+    "Önemli Uyarılar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wichtige Hinweise"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Important Notices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos importantes"
+          }
+        }
+      }
+    },
     "Otomatik Kilitleme (2 Dk)" : {
       "comment" : "A toggle that enables or disables automatic lock after 2 minutes of inactivity.",
       "localizations" : {
@@ -1115,6 +1293,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contraseña (6 Dígitos)"
+          }
+        }
+      }
+    },
+    "Parola değişince tüm kayıtlarınız yeni parola ile yeniden şifrelenir. Yeni cihazda bu yeni parolayı girmeniz gerekir. İşlem sırasında uygulamayı kapatmayın." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Passwortänderung werden alle Datensätze neu verschlüsselt. Geben Sie dieses neue Passwort auf neuen Geräten ein. Schließen Sie die App während des Vorgangs nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you change your password, all records are re-encrypted. Use this new password on new devices. Do not close the app during the process."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al cambiar la contraseña, todos los registros se vuelven a cifrar. Usa esta nueva contraseña en dispositivos nuevos. No cierres la app durante el proceso."
           }
         }
       }
@@ -1295,6 +1495,34 @@
         }
       }
     },
+    "Silinen Şifreler (30 gün)" : {
+
+    },
+    "Silinen şifreler 30 gün içinde geri yüklenebilir. Bu süre sonunda kalıcı olarak silinir." : {
+
+    },
+    "Şimdi Yedekle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back Up Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar ahora"
+          }
+        }
+      }
+    },
     "Sistem Kilitlendi" : {
       "comment" : "A title displayed when the system is locked.",
       "localizations" : {
@@ -1364,6 +1592,31 @@
         }
       }
     },
+    "Son yedekleme: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Sicherung: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last backup: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última copia: %@"
+          }
+        }
+      }
+    },
+    "Tamam" : {
+
+    },
     "Tekrar" : {
       "comment" : "A text field for entering the user's password again.",
       "isCommentAutoGenerated" : true
@@ -1415,6 +1668,37 @@
         }
       }
     },
+    "Tüm Emojiler" : {
+
+    },
+    "Tümü" : {
+
+    },
+    "Uygulama Yeniden Başlatılacak" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App wird neu gestartet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Will Restart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app se reiniciará"
+          }
+        }
+      }
+    },
+    "Varsayılana Dön" : {
+
+    },
     "Vazgeç" : {
       "comment" : "The text for a button that dismisses the current view.",
       "localizations" : {
@@ -1434,6 +1718,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "Veri iCloud'da Yedekle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten in iCloud sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back Up Data to iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar datos en iCloud"
+          }
+        }
+      }
+    },
+    "Verileriniz iCloud'a gönderildi. Senkronizasyon arka planda devam edebilir." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Daten wurden an iCloud gesendet. Die Synchronisation kann im Hintergrund fortgesetzt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data has been sent to iCloud. Sync may continue in the background."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos se han enviado a iCloud. La sincronización puede continuar en segundo plano."
+          }
+        }
+      }
+    },
+    "Verilerinizi iCloud ile senkronize etmek için dokunun." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen Sie, um Ihre Daten mit iCloud zu synchronisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to sync your data with iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para sincronizar tus datos con iCloud."
+          }
+        }
+      }
+    },
+    "Yedekleme Tamamlandı" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherung abgeschlossen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup Completed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia completada"
+          }
+        }
+      }
+    },
+    "Yeni bir cihaza geçtiğinizde, iCloud'daki verilerinizi indirebilmek için bu parolanın aynısını girmeniz gerekir." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf einem neuen Gerät geben Sie dasselbe Passwort ein, um Ihre Daten aus iCloud herunterzuladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a new device, enter this same password to download your data from iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un dispositivo nuevo, introduce esta misma contraseña para descargar tus datos de iCloud."
           }
         }
       }

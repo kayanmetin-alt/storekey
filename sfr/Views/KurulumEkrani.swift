@@ -48,7 +48,10 @@ struct KurulumEkrani: View {
                     .listRowSeparator(.hidden)
                 }
                 
-                Section(header: Text("Ana Parola")) {
+                Section(
+                    header: Text("Ana Parola"),
+                    footer: Text("Bu parola verilerinizi şifreler. Yeni cihazda aynı parolayı girerek iCloud yedeklerinize erişebilirsiniz.")
+                ) {
                     HStack {
                         ZStack(alignment: .leading) {
                             if gizle1 {
@@ -101,7 +104,10 @@ struct KurulumEkrani: View {
                     }
                 }
                 
-                Section(header: Text("Kurtarma Bilgileri")) {
+                Section(
+                    header: Text("Kurtarma Bilgileri"),
+                    footer: Text("Yeni bir cihaza geçtiğinizde, iCloud'daki verilerinizi indirebilmek için bu parolanın aynısını girmeniz gerekir.")
+                ) {
                     TextField("Güvenlik Sorusu", text: $soru)
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .question)
@@ -166,6 +172,7 @@ struct KurulumEkrani: View {
         Task {
             do {
                 try CryptoHelper.shared.saveUserPassword(yeniParola)
+                CryptoHelper.shared.setSession(fromPassword: yeniParola)
                 settings.guvenlikSorusu = soru
                 settings.guvenlikCevabi = cevap
                 settings.uygulamaKuruldu = true

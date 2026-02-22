@@ -13,8 +13,20 @@ struct DuzenleView: View {
     @Bindable var kayit: SifreKaydi
     @StateObject private var settings = SettingsManager.shared
     
+    private var kullanilabilirEmojiler: [String] {
+        !settings.seciliEmojiler.isEmpty ? settings.seciliEmojiler : SifreGrubu.varsayilanGruplar.map(\.emoji)
+    }
+    
+    private var guncelleDisabled: Bool {
+        if settings.eskiSifreleriSakla {
+            return false
+        }
+        return pass.isEmpty
+    }
+    
     @State private var ad = ""
     @State private var pass = ""
+    @State private var seciliGrupEmoji = "📄"
     @State private var eskiPassGosterim = ""
     @State private var gizle = true
     @State private var errorMessage = ""
@@ -35,6 +47,26 @@ struct DuzenleView: View {
                     .font(.system(size: 18, weight: .medium, design: .monospaced))
                     .frame(height: 35)
                     .autocorrectionDisabled()
+                    
+                    Section(header: Text("Grup")) {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 12) {
+                                ForEach(kullanilabilirEmojiler, id: \.self) { emoji in
+                                    Button {
+                                        seciliGrupEmoji = emoji
+                                    } label: {
+                                        Text(emoji)
+                                            .font(.title2)
+                                            .frame(width: 44, height: 44)
+                                            .background(seciliGrupEmoji == emoji ? Color.blue.opacity(0.2) : Color.gray.opacity(0.1))
+                                            .clipShape(Circle())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
                     
                     if settings.eskiSifreleriSakla {
                         VStack(alignment: .leading, spacing: 5) {
@@ -96,7 +128,7 @@ struct DuzenleView: View {
                     Button("GÜNCELLE") {
                         guncelle()
                     }
-                    .disabled(ad.isEmpty || pass.isEmpty || isLoading)
+                    .disabled(ad.isEmpty || isLoading || guncelleDisabled)
                     .frame(maxWidth: .infinity)
                     
                     if isLoading {
@@ -131,6 +163,8 @@ struct DuzenleView: View {
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
                 ad = kayit.siteAdi
+                let mevcutEmoji = kayit.grupEmoji.isEmpty ? "📄" : kayit.grupEmoji
+                seciliGrupEmoji = kullanilabilirEmojiler.contains(mevcutEmoji) ? mevcutEmoji : (kullanilabilirEmojiler.first ?? "📄")
                 if let cozulmus = decryptPassword(kayit.sifreliVeri) {
                     eskiPassGosterim = cozulmus
                     if !settings.eskiSifreleriSakla {
@@ -150,8 +184,8 @@ struct DuzenleView: View {
     }
     
     private func guncelle() {
-        guard !ad.isEmpty && !pass.isEmpty else {
-            errorMessage = "Site adı ve şifre boş olamaz"
+        guard !ad.isEmpty else {
+            errorMessage = "Site adı boş olamaz"
             return
         }
         
@@ -160,14 +194,22 @@ struct DuzenleView: View {
         
         Task {
             do {
-                let enc = try CryptoHelper.shared.encrypt(pass)
+                let yeniSifreliVeri: String
+                if !pass.isEmpty {
+                    yeniSifreliVeri = try CryptoHelper.shared.encrypt(pass)
+                    if settings.eskiSifreleriSakla {
+                        await MainActor.run {
+                            kayit.gecmisSifreler.append(kayit.sifreliVeri)
+                        }
+                    }
+                } else {
+                    yeniSifreliVeri = kayit.sifreliVeri
+                }
                 
                 await MainActor.run {
-                    if settings.eskiSifreleriSakla {
-                        kayit.gecmisSifreler.append(kayit.sifreliVeri)
-                    }
                     kayit.siteAdi = ad
-                    kayit.sifreliVeri = enc
+                    kayit.sifreliVeri = yeniSifreliVeri
+                    kayit.grupEmoji = seciliGrupEmoji
                     kayit.tarih = Date()
                     isLoading = false
                     dismiss()
