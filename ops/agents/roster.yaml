@@ -1,4 +1,5 @@
 # Şifre Kasası — AI agent kadrosu
+# Rol kartları (sol sütun): ops/agents/staff/
 updated: 2026-07-30
 policy:
   rotate_without_approval: true
