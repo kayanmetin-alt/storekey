@@ -92,11 +92,20 @@ class SettingsManager: ObservableObject {
             userDefaults.set(guvenlikSorusu, forKey: UserDefaultsKeys.guvenlikSorusu)
         }
     }
+    /// Legacy-only field during migration. Faz B stores recovery wrap in Keychain — do not persist new answers here.
     @Published var guvenlikCevabi: String = "" {
         didSet {
             guard !isLoadingSettings else { return }
-            userDefaults.set(guvenlikCevabi, forKey: UserDefaultsKeys.guvenlikCevabi)
+            // Intentionally not writing recovery answers to UserDefaults anymore.
         }
+    }
+
+    /// Clears in-memory legacy answer after Keychain migration (no UserDefaults write).
+    func clearRecoveryAnswerLocalOnly() {
+        isLoadingSettings = true
+        guvenlikCevabi = ""
+        isLoadingSettings = false
+        userDefaults.removeObject(forKey: UserDefaultsKeys.guvenlikCevabi)
     }
     @Published var kurtarmaYanlisSayisi = 0 {
         didSet {

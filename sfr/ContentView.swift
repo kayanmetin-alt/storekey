@@ -67,18 +67,7 @@ struct ContentView: View {
     
     private func initializeApp() {
         if settings.uygulamaKuruldu {
-            var parolaAlindi = false
-            for _ in 0..<3 {
-                if (try? CryptoHelper.shared.getUserPassword()) != nil {
-                    parolaAlindi = true
-                    break
-                }
-            }
-            if parolaAlindi || CryptoHelper.shared.hasExistingAccount() {
-                anaParolaVarMi = true
-            } else {
-                anaParolaVarMi = false
-            }
+            anaParolaVarMi = CryptoHelper.shared.hasExistingAccount()
             kontrolYapildi = true
             return
         }

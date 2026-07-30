@@ -1,83 +1,158 @@
 package com.sifrekutusu.sfr.data.crypto
 
-import android.content.Context
-import android.util.Base64
+import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
-import java.security.KeyStore
+import java.security.SecureRandom
+import java.util.Base64
 import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
-class CryptoManager(private val context: Context) {
-    private val keyAlias = "com.sifrekutusu.keys.master"
+/**
+ * Faz B: random vault key + PBKDF2 wrap. Session key cleared on lock.
+ * Legacy Keystore path removed for new data; one-shot migrate via [migrateFromLegacyKeystore].
+ */
+class CryptoManager {
+    @Volatile
+    private var sessionKey: SecretKey? = null
 
-    private val keyStore: KeyStore by lazy {
-        KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+    fun clearSession() {
+        sessionKey = null
     }
 
-    fun reset() {
-        if (keyStore.containsAlias(keyAlias)) {
-            keyStore.deleteEntry(keyAlias)
+    fun hasSession(): Boolean = sessionKey != null
+
+    fun setSessionKey(key: SecretKey) {
+        sessionKey = key
+    }
+
+    fun getSessionKeyOrThrow(): SecretKey =
+        sessionKey ?: error("Vault locked — no session key")
+
+    fun generateVaultKey(): SecretKey {
+        val bytes = ByteArray(KEY_SIZE_BYTES)
+        SecureRandom().nextBytes(bytes)
+        return SecretKeySpec(bytes, "AES")
+    }
+
+    fun randomSalt(): ByteArray {
+        val salt = ByteArray(SALT_LENGTH)
+        SecureRandom().nextBytes(salt)
+        return salt
+    }
+
+    fun pbkdf2(password: CharArray, salt: ByteArray, iterations: Int): SecretKey {
+        val spec = PBEKeySpec(password, salt, iterations, KEY_SIZE_BYTES * 8)
+        return try {
+            val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+            SecretKeySpec(factory.generateSecret(spec).encoded, "AES")
+        } finally {
+            spec.clearPassword()
         }
     }
 
+    fun wrapKey(vaultKey: SecretKey, kek: SecretKey): ByteArray =
+        encryptRaw(vaultKey.encoded, kek)
+
+    fun unwrapKey(wrapped: ByteArray, kek: SecretKey): SecretKey {
+        val raw = decryptRaw(wrapped, kek)
+        return SecretKeySpec(raw, "AES")
+    }
+
     fun encrypt(plainText: String): String {
-        val key = getOrCreateSecretKey()
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key)
-
-        val iv = cipher.iv // 12 bytes for GCM by default
-        val cipherText = cipher.doFinal(plainText.toByteArray(StandardCharsets.UTF_8))
-
-        val combined = ByteArray(iv.size + cipherText.size)
-        System.arraycopy(iv, 0, combined, 0, iv.size)
-        System.arraycopy(cipherText, 0, combined, iv.size, cipherText.size)
-
-        return Base64.encodeToString(combined, Base64.NO_WRAP)
+        val key = getSessionKeyOrThrow()
+        val combined = encryptRaw(plainText.toByteArray(StandardCharsets.UTF_8), key)
+        return Base64.getEncoder().encodeToString(combined)
     }
 
     fun decrypt(base64Combined: String): String {
-        val combined = Base64.decode(base64Combined, Base64.NO_WRAP)
-        require(combined.size > GCM_IV_LENGTH) { "Invalid encrypted payload" }
-
-        val iv = combined.copyOfRange(0, GCM_IV_LENGTH)
-        val cipherText = combined.copyOfRange(GCM_IV_LENGTH, combined.size)
-
-        val key = getOrCreateSecretKey()
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        val spec = GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv)
-        cipher.init(Cipher.DECRYPT_MODE, key, spec)
-
-        val plain = cipher.doFinal(cipherText)
+        val key = getSessionKeyOrThrow()
+        val combined = Base64.getDecoder().decode(base64Combined)
+        val plain = decryptRaw(combined, key)
         return String(plain, StandardCharsets.UTF_8)
     }
 
-    private fun getOrCreateSecretKey(): SecretKey {
-        val existing = (keyStore.getEntry(keyAlias, null) as? KeyStore.SecretKeyEntry)?.secretKey
-        if (existing != null) return existing
-
-        val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
-        val spec = KeyGenParameterSpec.Builder(
-            keyAlias,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-        )
-            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-            .setKeySize(256)
-            .build()
-
-        keyGenerator.init(spec)
-        return keyGenerator.generateKey()
+    fun encryptWithKey(plainText: String, key: SecretKey): String {
+        val combined = encryptRaw(plainText.toByteArray(StandardCharsets.UTF_8), key)
+        return Base64.getEncoder().encodeToString(combined)
     }
 
+    fun decryptWithKey(base64Combined: String, key: SecretKey): String {
+        val combined = Base64.getDecoder().decode(base64Combined)
+        val plain = decryptRaw(combined, key)
+        return String(plain, StandardCharsets.UTF_8)
+    }
+
+    fun createEnvelope(password: String, recoveryAnswer: String, vaultKey: SecretKey): VaultEnvelope {
+        val iterations = PBKDF2_ITERATIONS
+        val passwordSalt = randomSalt()
+        val recoverySalt = randomSalt()
+        val pwKek = pbkdf2(password.toCharArray(), passwordSalt, iterations)
+        val recKek = pbkdf2(recoveryAnswer.toCharArray(), recoverySalt, iterations)
+        return VaultEnvelope(
+            iterations = iterations,
+            passwordSaltB64 = b64(passwordSalt),
+            recoverySaltB64 = b64(recoverySalt),
+            wrappedVaultKeyPasswordB64 = b64(wrapKey(vaultKey, pwKek)),
+            wrappedVaultKeyRecoveryB64 = b64(wrapKey(vaultKey, recKek)),
+        )
+    }
+
+    fun unlockWithPassword(envelope: VaultEnvelope, password: String): SecretKey {
+        val salt = fromB64(envelope.passwordSaltB64)
+        val kek = pbkdf2(password.toCharArray(), salt, envelope.iterations)
+        return unwrapKey(fromB64(envelope.wrappedVaultKeyPasswordB64), kek)
+    }
+
+    fun unlockWithRecovery(envelope: VaultEnvelope, answer: String): SecretKey {
+        val salt = fromB64(envelope.recoverySaltB64)
+        val kek = pbkdf2(answer.toCharArray(), salt, envelope.iterations)
+        return unwrapKey(fromB64(envelope.wrappedVaultKeyRecoveryB64), kek)
+    }
+
+    fun rewrapPassword(envelope: VaultEnvelope, vaultKey: SecretKey, newPassword: String): VaultEnvelope {
+        val newSalt = randomSalt()
+        val kek = pbkdf2(newPassword.toCharArray(), newSalt, envelope.iterations)
+        return envelope.copy(
+            passwordSaltB64 = b64(newSalt),
+            wrappedVaultKeyPasswordB64 = b64(wrapKey(vaultKey, kek)),
+        )
+    }
+
+    /** Legacy Keystore AES key — used only for one-shot migration. */
+    fun reset() {
+        clearSession()
+    }
+
+    private fun encryptRaw(plain: ByteArray, key: SecretKey): ByteArray {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, key)
+        val iv = cipher.iv
+        val cipherText = cipher.doFinal(plain)
+        return ByteBuffer.allocate(iv.size + cipherText.size).put(iv).put(cipherText).array()
+    }
+
+    private fun decryptRaw(combined: ByteArray, key: SecretKey): ByteArray {
+        require(combined.size > GCM_IV_LENGTH) { "Invalid encrypted payload" }
+        val iv = combined.copyOfRange(0, GCM_IV_LENGTH)
+        val cipherText = combined.copyOfRange(GCM_IV_LENGTH, combined.size)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv))
+        return cipher.doFinal(cipherText)
+    }
+
+    private fun b64(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)
+    private fun fromB64(value: String): ByteArray = Base64.getDecoder().decode(value)
+
     companion object {
-        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val GCM_IV_LENGTH = 12
         private const val GCM_TAG_LENGTH_BITS = 128
+        private const val KEY_SIZE_BYTES = 32
+        private const val SALT_LENGTH = 16
+        const val PBKDF2_ITERATIONS = 210_000
     }
 }
-

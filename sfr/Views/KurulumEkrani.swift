@@ -171,10 +171,9 @@ struct KurulumEkrani: View {
         
         Task {
             do {
-                try CryptoHelper.shared.saveUserPassword(yeniParola)
-                try CryptoHelper.shared.setSession(fromPassword: yeniParola)
+                try CryptoHelper.shared.createVault(password: yeniParola, recoveryAnswer: cevap)
                 settings.guvenlikSorusu = soru
-                settings.guvenlikCevabi = cevap
+                settings.clearRecoveryAnswerLocalOnly()
                 settings.uygulamaKuruldu = true
                 
                 await MainActor.run {

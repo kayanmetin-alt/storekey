@@ -38,17 +38,23 @@ class SettingsRepository(private val context: Context) {
      * Atomic first-run setup write so mid-setup DataStore emissions never appear
      * as installed=false with recovery/lock already set (wipe race).
      */
+    /**
+     * Atomic setup. Recovery *answer* is NOT stored here (Faz B: wrapped in SecureStore envelope).
+     */
     suspend fun completeSetup(
         recoveryQuestion: String,
-        recoveryAnswer: String,
         securityLockEnabled: Boolean = true,
     ) {
         context.settingsDataStore.edit {
             it[Keys.recoveryQuestion] = recoveryQuestion
-            it[Keys.recoveryAnswer] = recoveryAnswer
+            it[Keys.recoveryAnswer] = "" // secret lives in vault envelope wrap
             it[Keys.securityLockEnabled] = securityLockEnabled
             it[Keys.installed] = true
         }
+    }
+
+    suspend fun clearRecoveryAnswerSecret() {
+        context.settingsDataStore.edit { it[Keys.recoveryAnswer] = "" }
     }
 
     suspend fun setUseBiometric(value: Boolean) {

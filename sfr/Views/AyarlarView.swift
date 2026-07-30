@@ -202,67 +202,45 @@ struct AyarlarView: View {
         mesaj = ""
         isLoading = true
         
+        let validationResult = PasswordValidator.validateSetup(
+            password: yeniParola,
+            confirmation: yeniParolaTekrar
+        )
+        guard validationResult.isValid else {
+            isLoading = false
+            mesaj = validationResult.errorMessage ?? "Geçersiz parola"
+            return
+        }
+        
+        guard CryptoHelper.shared.verifyPassword(eskiParola) else {
+            isLoading = false
+            withAnimation {
+                titreme += 1
+                renk = .red
+                mesaj = "Mevcut parola yanlış"
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                withAnimation { renk = .clear }
+            }
+            return
+        }
+        
         Task {
             do {
-                let gercek = try CryptoHelper.shared.getUserPassword()
-                
+                try CryptoHelper.shared.changePassword(oldPassword: eskiParola, newPassword: yeniParola)
                 await MainActor.run {
-                    if eskiParola != gercek {
-                        isLoading = false
-                        withAnimation {
-                            titreme += 1
-                            renk = .red
-                            mesaj = "Mevcut parola yanlış"
-                        }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            withAnimation {
-                                renk = .clear
-                            }
-                        }
-                        return
-                    }
-                    
-                    let validationResult = PasswordValidator.validateSetup(
-                        password: yeniParola,
-                        confirmation: yeniParolaTekrar
-                    )
-                    
-                    if !validationResult.isValid {
-                        isLoading = false
-                        mesaj = validationResult.errorMessage ?? "Geçersiz parola"
-                        return
-                    }
-                    
-                    Task {
-                        do {
-                            try CryptoHelper.shared.reEncryptAllRecords(
-                                context: context,
-                                oldPassword: eskiParola,
-                                newPassword: yeniParola
-                            )
-                            try CryptoHelper.shared.setSession(fromPassword: yeniParola)
-                            
-                            await MainActor.run {
-                                mesaj = ""
-                                isLoading = false
-                                dismiss()
-                            }
-                        } catch {
-                            await MainActor.run {
-                                isLoading = false
-                                if let cryptoError = error as? CryptoError {
-                                    mesaj = cryptoError.localizedDescription
-                                } else {
-                                    mesaj = "Parola güncellenemedi. Lütfen tekrar deneyin."
-                                }
-                            }
-                        }
-                    }
+                    mesaj = ""
+                    isLoading = false
+                    dismiss()
                 }
             } catch {
                 await MainActor.run {
                     isLoading = false
-                    mesaj = "İşlem başarısız. Lütfen tekrar deneyin."
+                    if let cryptoError = error as? CryptoError {
+                        mesaj = cryptoError.localizedDescription
+                    } else {
+                        mesaj = "Parola güncellenemedi. Lütfen tekrar deneyin."
+                    }
                 }
             }
         }
@@ -271,50 +249,35 @@ struct AyarlarView: View {
     private func hesabiSil() {
         isLoading = true
         
-        Task {
-            do {
-                let gercek = try CryptoHelper.shared.getUserPassword()
-                
-                await MainActor.run {
-                    if silmeParolasi != gercek {
-                        isLoading = false
-                        withAnimation {
-                            titreme += 1
-                            renk = .red
-                        }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            withAnimation {
-                                renk = .clear
-                            }
-                        }
-                        return
-                    }
-                    
-                    do {
-                        try context.delete(model: SifreKaydi.self)
-                        try context.delete(model: SifreAyraci.self)
-                        try context.delete(model: SifreDosyasi.self)
-                        settings.guvenlikSorusu = ""
-                        settings.guvenlikCevabi = ""
-                        settings.resetLockoutCounters()
-                        settings.uygulamaKuruldu = false
-                        CryptoHelper.shared.resetKeychain()
-                        CryptoHelper.shared.clearSession()
-                        anaParolaVarMi = false
-                        kilitAcildi = false
-                        isLoading = false
-                        dismiss()
-                    } catch {
-                        isLoading = false
-                        mesaj = "Veriler silinemedi. Lütfen tekrar deneyin."
-                    }
-                }
-            } catch {
-                await MainActor.run {
-                    isLoading = false
-                    mesaj = "Doğrulama başarısız. Lütfen tekrar deneyin."
-                }
+        guard CryptoHelper.shared.verifyPassword(silmeParolasi) else {
+            isLoading = false
+            withAnimation {
+                titreme += 1
+                renk = .red
             }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                withAnimation { renk = .clear }
+            }
+            return
+        }
+        
+        do {
+            try context.delete(model: SifreKaydi.self)
+            try context.delete(model: SifreAyraci.self)
+            try context.delete(model: SifreDosyasi.self)
+            settings.guvenlikSorusu = ""
+            settings.clearRecoveryAnswerLocalOnly()
+            settings.resetLockoutCounters()
+            settings.uygulamaKuruldu = false
+            CryptoHelper.shared.resetKeychain()
+            CryptoHelper.shared.clearSession()
+            anaParolaVarMi = false
+            kilitAcildi = false
+            isLoading = false
+            dismiss()
+        } catch {
+            isLoading = false
+            mesaj = "Veriler silinemedi. Lütfen tekrar deneyin."
         }
     }
 }

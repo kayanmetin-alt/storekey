@@ -5,8 +5,8 @@
 **Self-pass:** Yok — uygulamayı bağımsız review’a yollar  
 
 ## Şu an
-- Faz A + C + D → `main`
-- Faz B crypto redesign → kullanıcı kararı bekleniyor (1/2/3)
+- Faz A + B + C + D → `main` (Faz B wrapped vault key)
+- Design track idle → `staff/design.md` (UI sonra)
 
 ## Bak
 - `../roster.yaml`

@@ -59,19 +59,17 @@ fun SettingsScreen(
         message = ""
         loading = true
         scope.launch {
-            val real = container.secureStore.getUserPasswordOrNull()
-            if (real == null || oldPass != real) {
-                loading = false
-                message = "Mevcut parola yanlış"
-                return@launch
-            }
             val validation = PasswordValidator.validateSetup(newPass, newPass2)
             if (!validation.isValid) {
                 loading = false
                 message = validation.errorMessage ?: "Geçersiz parola"
                 return@launch
             }
-            container.secureStore.saveUserPassword(newPass)
+            if (!container.vaultAuth.changePassword(oldPass, newPass)) {
+                loading = false
+                message = "Mevcut parola yanlış"
+                return@launch
+            }
             loading = false
             onDone()
         }
@@ -81,16 +79,14 @@ fun SettingsScreen(
         message = ""
         loading = true
         scope.launch {
-            val real = container.secureStore.getUserPasswordOrNull()
-            if (real == null || deletePass != real) {
+            if (!container.vaultAuth.verifyPassword(deletePass)) {
                 loading = false
                 message = "Parola yanlış"
                 return@launch
             }
             try {
                 container.vaultRepository.deleteAll()
-                container.secureStore.reset()
-                container.cryptoManager.reset()
+                container.vaultAuth.wipeCrypto()
                 container.settingsRepository.clearAll()
                 loading = false
                 onAccountDeleted()

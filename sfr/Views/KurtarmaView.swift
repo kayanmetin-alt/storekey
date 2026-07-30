@@ -158,10 +158,7 @@ struct KurtarmaView: View {
     }
     
     private func cevapKontrol() {
-        let dogruCevap = settings.guvenlikCevabi
-        
-        // Case-sensitive karşılaştırma (güvenlik için)
-        if girilenCevap == dogruCevap {
+        if CryptoHelper.shared.verifyRecoveryAnswer(girilenCevap) {
             mesaj = ""
             adim = 2
             settings.kurtarmaYanlisSayisi = 0
@@ -169,10 +166,6 @@ struct KurtarmaView: View {
         } else {
             settings.incrementRecoveryAttempts()
             mesaj = "Yanlış cevap! (\(settings.kurtarmaYanlisSayisi) Hata)"
-            
-            if settings.kurtarmaYanlisSayisi >= AppConstants.maxRecoveryAttempts {
-                // Lockout otomatik ayarlandı
-            }
         }
     }
     
@@ -193,14 +186,11 @@ struct KurtarmaView: View {
         
         Task {
             do {
-                // Eski parolayı okumadan yenisini yazma — kayıtlar önce yeniden şifrelenmeli
-                let eskiParola = try CryptoHelper.shared.getUserPassword()
-                try CryptoHelper.shared.reEncryptAllRecords(
-                    context: modelContext,
-                    oldPassword: eskiParola,
+                // Vault key aynı kalır — yalnızca parola wrap'i yenilenir (kayıt re-encrypt yok)
+                try CryptoHelper.shared.resetPasswordWithRecovery(
+                    answer: girilenCevap,
                     newPassword: yeniParola
                 )
-                try CryptoHelper.shared.setSession(fromPassword: yeniParola)
                 settings.kurtarmaYanlisSayisi = 0
                 settings.kurtarmaKilitBitis = 0
                 
@@ -214,7 +204,7 @@ struct KurtarmaView: View {
                     if let cryptoError = error as? CryptoError {
                         mesaj = cryptoError.localizedDescription
                     } else {
-                        mesaj = "Kayıtlar yeniden şifrelenemedi; yeni parola kaydedilmedi. Lütfen tekrar deneyin."
+                        mesaj = "Parola sıfırlanamadı. Lütfen tekrar deneyin."
                     }
                 }
             }

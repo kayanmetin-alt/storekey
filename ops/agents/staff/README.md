@@ -12,6 +12,7 @@ Bu klasördeki her dosya bir **rol kartı**. Cursor canlı subagent’ları bura
 | `test-regression.md` | Test / regresyon |
 | `implementer.md` | Kod uygular (self-pass yok) |
 | `independent-reviewer.md` | Bağımsız denetçi |
+| `design.md` | Görsel dil / UI güzelleştirme |
 
 Canlı durum özeti: `../roster.yaml`  
 Handoff’lar: `../handoffs/`  

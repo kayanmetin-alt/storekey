@@ -29,15 +29,12 @@ class AppStateViewModel(
     private val _unlocked = MutableStateFlow(false)
     val unlocked: StateFlow<Boolean> = _unlocked.asStateFlow()
 
-    private val _hasMasterPassword = MutableStateFlow(container.secureStore.hasUserPassword())
+    private val _hasMasterPassword = MutableStateFlow(container.vaultAuth.hasVault())
     val hasMasterPassword: StateFlow<Boolean> = _hasMasterPassword.asStateFlow()
 
     private val _lastInteractionMs = MutableStateFlow(System.currentTimeMillis())
 
     init {
-        // Wipe only on first load when !installed (leftover clean-slate), or on
-        // installed true→false (account delete). Mid-setup prefs edits while
-        // still !installed must not wipe (SetupScreen uses atomic completeSetup).
         viewModelScope.launch {
             var previousInstalled: Boolean? = null
             container.settingsRepository.settingsFlow.collect { s ->
@@ -45,13 +42,12 @@ class AppStateViewModel(
                 previousInstalled = s.installed
 
                 val shouldWipe = when (prev) {
-                    null -> !s.installed // first confirmed emission: clean slate for setup
-                    true -> !s.installed // true → false: account deleted
-                    false -> false // still not installed (mid-setup edits): do not wipe
+                    null -> !s.installed
+                    true -> !s.installed
+                    false -> false
                 }
                 if (shouldWipe) {
-                    container.secureStore.reset()
-                    container.cryptoManager.reset()
+                    container.vaultAuth.wipeCrypto()
                     container.vaultRepository.deleteAll()
                     _hasMasterPassword.value = false
                     lock()
@@ -59,7 +55,6 @@ class AppStateViewModel(
             }
         }
 
-        // Inactivity auto-lock loop
         viewModelScope.launch {
             while (isActive) {
                 delay(1_000)
@@ -83,7 +78,7 @@ class AppStateViewModel(
     }
 
     fun refreshHasMasterPassword() {
-        _hasMasterPassword.value = container.secureStore.hasUserPassword()
+        _hasMasterPassword.value = container.vaultAuth.hasVault()
     }
 
     fun unlock() {
@@ -93,6 +88,7 @@ class AppStateViewModel(
 
     fun lock() {
         _unlocked.value = false
+        container.vaultAuth.lock() // clear session key — crypto boundary
     }
 
     fun onAppBackgrounded() {

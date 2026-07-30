@@ -56,11 +56,9 @@ fun SetupScreen(
         loading = true
         scope.launch {
             try {
-                container.secureStore.saveUserPassword(password)
-                // Single atomic DataStore edit: recovery + lock + installed=true
+                container.vaultAuth.createVault(password, answer)
                 container.settingsRepository.completeSetup(
                     recoveryQuestion = question.trim(),
-                    recoveryAnswer = answer,
                     securityLockEnabled = true,
                 )
                 loading = false

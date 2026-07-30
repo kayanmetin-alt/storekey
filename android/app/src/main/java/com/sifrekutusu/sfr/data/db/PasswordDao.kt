@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -19,6 +20,9 @@ interface PasswordDao {
     @Query("SELECT * FROM password_records WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): PasswordRecord?
 
+    @Query("SELECT * FROM password_records")
+    suspend fun getAllIncludingDeleted(): List<PasswordRecord>
+
     @Query("SELECT COUNT(*) FROM password_records WHERE deleted = 0")
     suspend fun count(): Int
 
@@ -30,6 +34,11 @@ interface PasswordDao {
 
     @Update
     suspend fun update(record: PasswordRecord)
+
+    @Transaction
+    suspend fun updateAll(records: List<PasswordRecord>) {
+        records.forEach { update(it) }
+    }
 
     @Delete
     suspend fun delete(record: PasswordRecord)

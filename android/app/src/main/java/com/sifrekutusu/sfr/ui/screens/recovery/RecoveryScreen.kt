@@ -67,12 +67,13 @@ fun RecoveryScreen(
     val remaining = if (locked) (settings.recoveryLockoutEndEpochSec - nowSec).toInt().coerceAtLeast(0) else 0
 
     fun checkAnswer() {
-        if (answer == settings.recoveryAnswer) {
-            message = ""
-            step = 2
-            scope.launch { container.settingsRepository.resetRecoveryLockoutCounters() }
-        } else {
-            scope.launch {
+        scope.launch {
+            val ok = container.vaultAuth.verifyRecoveryAnswerSuspend(answer)
+            if (ok) {
+                message = ""
+                step = 2
+                container.settingsRepository.resetRecoveryLockoutCounters()
+            } else {
                 container.settingsRepository.incrementRecoveryAttempts(
                     nowEpochSec = nowSec,
                     baseDurationSec = AppConstants.RECOVERY_LOCKOUT_BASE_SEC
@@ -91,12 +92,12 @@ fun RecoveryScreen(
         }
         loading = true
         scope.launch {
-            try {
-                container.secureStore.saveUserPassword(newPass)
+            val ok = container.vaultAuth.resetPasswordWithRecovery(answer, newPass)
+            if (ok) {
                 container.settingsRepository.resetRecoveryLockoutCounters()
                 loading = false
                 success = true
-            } catch (_: Throwable) {
+            } else {
                 loading = false
                 message = "Parola sıfırlanamadı. Lütfen tekrar deneyin."
             }

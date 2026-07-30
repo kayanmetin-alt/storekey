@@ -11,8 +11,34 @@ agents:
     role: ana-koordinator
     version: 1
     status: active
-    slice: faz-B-breakpoint
-    notes: Faz A+C+D on main; Faz B crypto redesign awaits user (1/2/3)
+    slice: post-faz-B
+    notes: Faz A+B+C+D on main; design deferred
+
+  - id: design
+    role: design
+    version: 1
+    status: idle
+    slice: visual-refresh
+    notes: staff/design.md — Calm Vault UI deferred by user
+
+  - id: implementer-ios-b
+    role: implementer
+    version: 1
+    status: archived
+    slice: faz-B-ios
+
+  - id: implementer-android-b
+    role: implementer
+    version: 1
+    status: archived
+    slice: faz-B-android
+
+  - id: independent-reviewer-b
+    role: independent-reviewer
+    version: 4
+    status: archived
+    slice: faz-B-crypto
+    notes: APPROVE_FOR_COMMIT
 
   - id: implementer-ios-d
     role: implementer

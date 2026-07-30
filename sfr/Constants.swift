@@ -86,14 +86,21 @@ struct SifreGrubu: Identifiable {
 struct KeychainTags {
     static let masterKeyTag = "com.sifrekutusu.keys.master"
     static let userPassTag = "com.sifrekutusu.auth.userpass"
-    /// Parola değişikliği yarım kalırsa kurtarma için (geçici)
     static let pendingPasswordTag = "com.sifrekutusu.auth.pending"
+    /// Faz B: versioned wrap envelope (salts + wrapped vault key)
+    static let vaultEnvelopeTag = "com.sifrekutusu.vault.envelope.v2"
+    /// Cached vault key for biometric unlock (not the master password)
+    static let vaultKeyCacheTag = "com.sifrekutusu.vault.keycache"
 }
 
 // MARK: - Key Derivation
 struct KeyDerivation {
-    static let salt = "StoreKey.iCloud.V1"
-    static let iterations = 100_000
+    /// Legacy v1 (pre–Faz B) — migration only
+    static let legacyStaticSalt = "StoreKey.iCloud.V1"
+    static let legacyIterations = 100_000
+    /// Faz B PBKDF2-HMAC-SHA256
+    static let pbkdf2Iterations = 210_000
+    static let saltLength = 16
 }
 
 // MARK: - UserDefaults Keys

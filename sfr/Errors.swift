@@ -17,6 +17,7 @@ enum CryptoError: LocalizedError {
     case keyGenerationFailed
     case reencryptionFailed
     case migrationFailed
+    case authenticationFailed
     
     var errorDescription: String? {
         switch self {
@@ -34,6 +35,8 @@ enum CryptoError: LocalizedError {
             return NSLocalizedString("Yeniden şifreleme tamamlanamadı. Parola değiştirilmedi.", comment: "Re-encryption failed closed")
         case .migrationFailed:
             return NSLocalizedString("Veri migrasyonu tamamlanamadı. İşlem iptal edildi.", comment: "Migration failed closed")
+        case .authenticationFailed:
+            return NSLocalizedString("Kimlik doğrulama başarısız", comment: "Authentication failed")
         }
     }
 }

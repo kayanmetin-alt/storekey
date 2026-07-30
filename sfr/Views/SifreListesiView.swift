@@ -131,36 +131,10 @@ struct SifreListesiView: View {
                 List {
                     if aramaAktif {
                         Section {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 6) {
-                                    Button {
-                                        seciliEmojiFiltresi = nil
-                                    } label: {
-                                        Text("Tümü")
-                                            .font(.caption2)
-                                            .fontWeight(seciliEmojiFiltresi == nil ? .semibold : .regular)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(seciliEmojiFiltresi == nil ? Color.blue.opacity(0.2) : Color.gray.opacity(0.1))
-                                            .clipShape(Capsule())
-                                    }
-                                    .buttonStyle(.plain)
-                                    
-                                    ForEach(emojilerKullanimSirasinda, id: \.self) { emoji in
-                                        Button {
-                                            seciliEmojiFiltresi = seciliEmojiFiltresi == emoji ? nil : emoji
-                                        } label: {
-                                            Text(emoji)
-                                                .font(.body)
-                                                .frame(width: 28, height: 28)
-                                                .background(seciliEmojiFiltresi == emoji ? Color.blue.opacity(0.3) : Color.gray.opacity(0.1))
-                                                .clipShape(Circle())
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
-                            }
-                            .frame(minHeight: 32, maxHeight: 32)
+                            EmojiFilterBar(
+                                emojiler: emojilerKullanimSirasinda,
+                                secili: $seciliEmojiFiltresi
+                            )
                             .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 2, trailing: 12))
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
@@ -378,9 +352,7 @@ struct SifreListesiView: View {
                 )
             }
             .task {
-                if CryptoHelper.shared.hasLegacyKey() {
-                    try? CryptoHelper.shared.runMigrationIfNeeded(context: context)
-                }
+                try? CryptoHelper.shared.runMigrationIfNeeded(context: context)
             }
         }
     }
@@ -633,5 +605,46 @@ struct AyracDuzenleView: View {
                 baslik = ayrac.baslik
             }
         }
+    }
+}
+
+// MARK: - Emoji filter (extracted to help Swift type-checker)
+
+private struct EmojiFilterBar: View {
+    let emojiler: [String]
+    @Binding var secili: String?
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                Button {
+                    secili = nil
+                } label: {
+                    Text("Tümü")
+                        .font(.caption2)
+                        .fontWeight(secili == nil ? .semibold : .regular)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(secili == nil ? Color.blue.opacity(0.2) : Color.gray.opacity(0.1))
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+
+                ForEach(emojiler, id: \.self) { emoji in
+                    let isOn = secili == emoji
+                    Button {
+                        secili = isOn ? nil : emoji
+                    } label: {
+                        Text(emoji)
+                            .font(.body)
+                            .frame(width: 28, height: 28)
+                            .background(isOn ? Color.blue.opacity(0.3) : Color.gray.opacity(0.1))
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .frame(minHeight: 32, maxHeight: 32)
     }
 }

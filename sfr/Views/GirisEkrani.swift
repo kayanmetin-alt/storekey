@@ -162,46 +162,30 @@ struct GirisEkrani: View {
         
         Task {
             do {
-                let gercek = try CryptoHelper.shared.getUserPassword()
-                
+                try CryptoHelper.shared.unlock(withPassword: girilen, context: context)
                 await MainActor.run {
-                    if girilen == gercek {
-                        do {
-                            settings.resetLockoutCounters()
-                            try CryptoHelper.shared.setSession(fromPassword: girilen)
-                            hideKeyboard()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                kilitAcildi = true
-                            }
-                        } catch {
-                            errorMessage = "Oturum açılamadı. Lütfen tekrar deneyin."
-                        }
-                    } else {
-                        errorMessage = "Yanlış parola"
-                        withAnimation {
-                            titremeSayisi += 1
-                            yaziRengi = .red
-                        }
-                        
-                        if settings.guvenlikKilidiAktif {
-                            settings.incrementFailedAttempts()
-                        }
-                        
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            withAnimation {
-                                yaziRengi = .black
-                                girilen = ""
-                                errorMessage = ""
-                            }
-                        }
+                    settings.resetLockoutCounters()
+                    hideKeyboard()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        kilitAcildi = true
                     }
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = "Giriş yapılamadı. Lütfen tekrar deneyin."
+                    errorMessage = "Yanlış parola"
                     withAnimation {
                         titremeSayisi += 1
                         yaziRengi = .red
+                    }
+                    if settings.guvenlikKilidiAktif {
+                        settings.incrementFailedAttempts()
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        withAnimation {
+                            yaziRengi = .black
+                            girilen = ""
+                            errorMessage = ""
+                        }
                     }
                 }
             }
@@ -223,12 +207,11 @@ struct GirisEkrani: View {
             DispatchQueue.main.async {
                 if success {
                     do {
-                        let pass = try CryptoHelper.shared.getUserPassword()
+                        try CryptoHelper.shared.unlockWithCachedVaultKey()
                         settings.resetLockoutCounters()
-                        try CryptoHelper.shared.setSession(fromPassword: pass)
                         kilitAcildi = true
                     } catch {
-                        // Parola/oturum açılamazsa Face ID ile açılamaz
+                        // İlk açılışta parola ile giriş gerekir (cache yoksa)
                     }
                 }
             }

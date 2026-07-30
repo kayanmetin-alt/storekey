@@ -90,7 +90,11 @@ fun LoginScreen(
         val executor = ContextCompat.getMainExecutor(context)
         val prompt = BiometricPrompt(activity, executor, object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                unlock()
+                scope.launch {
+                    if (container.vaultAuth.unlockWithCachedKey()) {
+                        unlock()
+                    }
+                }
             }
         })
 
@@ -118,8 +122,8 @@ fun LoginScreen(
             return
         }
         scope.launch {
-            val real = container.secureStore.getUserPasswordOrNull()
-            if (real != null && password == real) {
+            val ok = container.vaultAuth.unlockWithPassword(password)
+            if (ok) {
                 unlock()
             } else {
                 error = "Yanlış parola"
