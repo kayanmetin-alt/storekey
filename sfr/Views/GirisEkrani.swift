@@ -217,6 +217,11 @@ struct GirisEkrani: View {
     }
     
     private func faceIDDene() {
+        guard CryptoHelper.shared.hasCachedVaultKey() else {
+            errorMessage = "Face ID için önce bir kez parolanızla giriş yapın."
+            return
+        }
+        
         let context = LAContext()
         var error: NSError?
         
@@ -233,9 +238,10 @@ struct GirisEkrani: View {
                     do {
                         try CryptoHelper.shared.unlockWithCachedVaultKey()
                         settings.resetLockoutCounters()
+                        errorMessage = ""
                         kilitAcildi = true
                     } catch {
-                        // İlk açılışta parola ile giriş gerekir (cache yoksa)
+                        errorMessage = "Face ID ile açılamadı. Parolanızla giriş yapın."
                     }
                 }
             }

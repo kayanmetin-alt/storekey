@@ -88,7 +88,8 @@ struct ContentView: View {
         
         switch newPhase {
         case .background:
-            // Arka plana geçtiğinde zamanı kaydet ve hemen kilitle
+            // Gerçek arka plan — kilitle. Face ID / bildirim paneli .inactive yapar; orada kilitleme
+            // Face ID başarısından hemen sonra kasayı tekrar kilitler (boş kilit ekranı).
             durdurInactivityTimer()
             if kilitAcildi {
                 arkaPlanaGirisZamani = Date()
@@ -96,23 +97,17 @@ struct ContentView: View {
             }
             
         case .active:
-            // Uygulama tekrar aktif olduğunda kontrol et
             if arkaPlanaGirisZamani != nil {
-                // Arka plana geçmişse, geri geldiğinde mutlaka kilitle
+                // Arka plandan dönüş — kilitli kal
                 kilitAcildi = false
                 arkaPlanaGirisZamani = nil
             } else if kilitAcildi {
-                // Aktif olduğunda ve kasa açıksa timer'ı başlat
                 baslatInactivityTimer()
             }
             
         case .inactive:
-            // Inactive durumunda timer'ı durdur
+            // Face ID, Control Center, gelen arama vb. — kilitleme.
             durdurInactivityTimer()
-            if kilitAcildi {
-                arkaPlanaGirisZamani = Date()
-                kilitAcildi = false
-            }
             
         @unknown default:
             break
