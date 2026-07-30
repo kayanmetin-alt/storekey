@@ -152,14 +152,11 @@
 				};
 			};
 			buildConfigurationList = 6112B3FF2F0D5AFA008CFE70 /* Build configuration list for PBXProject "Şifre Kasası" */;
-			developmentRegion = en;
+			developmentRegion = tr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
 				Base,
 				tr,
-				de,
-				es,
 			);
 			mainGroup = 6112B3FB2F0D5AFA008CFE70;
 			minimizedProjectReferenceProxies = 1;

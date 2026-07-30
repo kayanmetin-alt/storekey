@@ -25,11 +25,7 @@ struct KurulumEkrani: View {
     enum Field { case pass1, pass2, question, answer }
     @FocusState private var focusedField: Field?
     
-    private var brandName: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
-            ?? "Şifre Kasası"
-    }
+    private var brandName: String { "Şifre Kasası" }
     
     var body: some View {
         NavigationStack {

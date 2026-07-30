@@ -1,27 +1,9 @@
 {
-  "sourceLanguage" : "en",
+  "sourceLanguage" : "tr",
   "strings" : {
     "CFBundleDisplayName" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StoreKey"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StoreKey"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StoreKey"
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34,15 +16,9 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Şifre Kasası"
-          }
-        },
         "tr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Şifre Kasası"
           }
         }
@@ -51,24 +27,6 @@
     "NSFaceIDUsageDescription" : {
       "comment" : "Privacy - Face ID Usage Description",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um Ihren Tresor sicher zu entsperren."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To securely unlock your vault."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para desbloquear tu caja fuerte de forma segura."
-          }
-        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78,5 +36,5 @@
       }
     }
   },
-  "version" : "1.1"
+  "version" : "1.0"
 }
