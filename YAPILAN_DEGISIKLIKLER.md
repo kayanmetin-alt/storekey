@@ -136,11 +136,15 @@ sfr/
 - **Önce:** Completion handler'lar
 - **Sonra:** Modern async/await pattern
 
-### 9. ✅ Test Edilebilirlik
+### 9. ✅ Test Edilebilirlik (kısmi)
 
-#### Dependency Injection Hazır
-- Singleton pattern yerine dependency injection için hazır yapı
-- CryptoHelper artık test edilebilir
+#### Unit test hedefi (Faz D)
+- `Şifre KasasıTests` + `sfrTests/` — PasswordValidator, CryptoHelper (Keychain’siz), SettingsManager lockout
+- `SettingsManager` test için `UserDefaults` suite enjekte edilebilir; uygulama hâlâ `SettingsManager.shared` kullanır
+- Tam DI / service-layer yok; CryptoHelper hâlâ singleton (`shared`)
+
+#### Nasıl çalıştırılır
+- Ayrıntı: `sfrTests/README.md` (DerivedData’yı Desktop/iCloud dışında tutun)
 
 ### 10. ✅ Kod Kalitesi
 
@@ -169,13 +173,13 @@ sfr/
 
 ## 🎯 Sonuç
 
-Uygulama artık:
-- ✅ Production-ready
-- ✅ Güvenli (Keychain access control, error handling)
-- ✅ Bakımı kolay (düzenli dosya yapısı)
-- ✅ Test edilebilir
-- ✅ Performanslı (memory leak'ler düzeltildi)
-- ✅ Kullanıcı dostu (loading states, error feedback)
+Uygulama şu durumda:
+- ⚠️ Production-ready **değil** (sabit salt KDF, sınırlı DI, Faz B crypto redesign açık)
+- ✅ Temel güvenlik pratikleri (Keychain access control, error handling)
+- ✅ Bakımı daha kolay (dosya yapısı)
+- ✅ Temel unit testler var (PasswordValidator / crypto roundtrip / lockout)
+- ✅ Memory leak düzeltmeleri uygulandı
+- ✅ Kullanıcıya error / loading feedback
 
 ---
 
@@ -183,17 +187,12 @@ Uygulama artık:
 
 1. **Parola Politikası:** Varsayılan olarak 8 karakter minimum, ancak `AppConstants` içinde kolayca değiştirilebilir.
 
-2. **Backward Compatibility:** Mevcut verilerle uyumlu, migration gerekmez.
+2. **Backward Compatibility:** Mevcut verilerle uyumlu migration yolları var; Faz B redesign ayrı onay ister.
 
 3. **Localization:** Error mesajları `NSLocalizedString` ile lokalize edilebilir.
 
 4. **Future Improvements:**
-   - Unit testler eklenebilir
-   - Analytics entegrasyonu yapılabilir
+   - Android unit test parity
+   - Service-layer / gerçek DI
    - Biometric authentication error handling iyileştirilebilir
-
----
-
-## 🚀 Kullanıma Hazır
-
-Tüm değişiklikler tamamlandı ve kod production'a hazır! 🎉
+   - Faz B: crypto redesign (kullanıcı breakpoint)

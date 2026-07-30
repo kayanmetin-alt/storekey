@@ -39,7 +39,7 @@ enum CryptoError: LocalizedError {
 }
 
 // MARK: - Validation Errors
-enum ValidationError: LocalizedError {
+enum ValidationError: LocalizedError, Equatable {
     case passwordTooShort(minLength: Int)
     case passwordTooLong(maxLength: Int)
     case passwordMissingUppercase

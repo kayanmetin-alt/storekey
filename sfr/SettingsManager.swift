@@ -13,11 +13,12 @@ import Combine
 class SettingsManager: ObservableObject {
     static let shared = SettingsManager()
     
-    private let userDefaults = UserDefaults.standard
+    private let userDefaults: UserDefaults
     private var isLoadingSettings = false
     
-    private init() {
-        // Load values from UserDefaults
+    /// Production uses `.standard`. Tests may inject a disposable suite.
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
         loadSettings()
     }
     

@@ -6,9 +6,31 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		A1B2C3072F0D5B00008CFE70 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6112B3FC2F0D5AFA008CFE70 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6112B4032F0D5AFA008CFE70;
+			remoteInfo = "Şifre Kasası";
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		6112B4042F0D5AFA008CFE70 /* Şifre Kasası.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Şifre Kasası.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3012F0D5B00008CFE70 /* Şifre KasasıTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Şifre KasasıTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A1B2C3102F0D5B00008CFE70 /* Exceptions for "sfrTests" folder in "Şifre KasasıTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = A1B2C3062F0D5B00008CFE70 /* Şifre KasasıTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		6112B4062F0D5AFA008CFE70 /* sfr */ = {
@@ -16,10 +38,25 @@
 			path = sfr;
 			sourceTree = "<group>";
 		};
+		A1B2C3022F0D5B00008CFE70 /* sfrTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A1B2C3102F0D5B00008CFE70 /* Exceptions for "sfrTests" folder in "Şifre KasasıTests" target */,
+			);
+			path = sfrTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		6112B4012F0D5AFA008CFE70 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3032F0D5B00008CFE70 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				6112B4062F0D5AFA008CFE70 /* sfr */,
+				A1B2C3022F0D5B00008CFE70 /* sfrTests */,
 				6112B4052F0D5AFA008CFE70 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				6112B4042F0D5AFA008CFE70 /* Şifre Kasası.app */,
+				A1B2C3012F0D5B00008CFE70 /* Şifre KasasıTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +109,29 @@
 			productReference = 6112B4042F0D5AFA008CFE70 /* Şifre Kasası.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A1B2C3062F0D5B00008CFE70 /* Şifre KasasıTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2C30B2F0D5B00008CFE70 /* Build configuration list for PBXNativeTarget "Şifre KasasıTests" */;
+			buildPhases = (
+				A1B2C3042F0D5B00008CFE70 /* Sources */,
+				A1B2C3032F0D5B00008CFE70 /* Frameworks */,
+				A1B2C3052F0D5B00008CFE70 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1B2C3082F0D5B00008CFE70 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1B2C3022F0D5B00008CFE70 /* sfrTests */,
+			);
+			name = "Şifre KasasıTests";
+			packageProductDependencies = (
+			);
+			productName = "Şifre KasasıTests";
+			productReference = A1B2C3012F0D5B00008CFE70 /* Şifre KasasıTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -82,6 +144,10 @@
 				TargetAttributes = {
 					6112B4032F0D5AFA008CFE70 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					A1B2C3062F0D5B00008CFE70 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 6112B4032F0D5AFA008CFE70;
 					};
 				};
 			};
@@ -103,12 +169,20 @@
 			projectRoot = "";
 			targets = (
 				6112B4032F0D5AFA008CFE70 /* Şifre Kasası */,
+				A1B2C3062F0D5B00008CFE70 /* Şifre KasasıTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		6112B4022F0D5AFA008CFE70 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3052F0D5B00008CFE70 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -125,7 +199,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1B2C3042F0D5B00008CFE70 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1B2C3082F0D5B00008CFE70 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6112B4032F0D5AFA008CFE70 /* Şifre Kasası */;
+			targetProxy = A1B2C3072F0D5B00008CFE70 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		6112B40F2F0D5AFA008CFE70 /* Debug */ = {
@@ -276,6 +365,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "Metin-Kayan.sfr";
+				PRODUCT_MODULE_NAME = sfr;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -314,6 +404,7 @@
 				);
 				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "Metin-Kayan.sfr";
+				PRODUCT_MODULE_NAME = sfr;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -322,6 +413,62 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A1B2C3092F0D5B00008CFE70 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZX94LAT88X;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Metin-Kayan.sfr.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Şifre Kasası.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Şifre Kasası";
+			};
+			name = Debug;
+		};
+		A1B2C30A2F0D5B00008CFE70 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZX94LAT88X;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Metin-Kayan.sfr.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Şifre Kasası.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Şifre Kasası";
 			};
 			name = Release;
 		};
@@ -342,6 +489,15 @@
 			buildConfigurations = (
 				6112B4122F0D5AFA008CFE70 /* Debug */,
 				6112B4132F0D5AFA008CFE70 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C30B2F0D5B00008CFE70 /* Build configuration list for PBXNativeTarget "Şifre KasasıTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3092F0D5B00008CFE70 /* Debug */,
+				A1B2C30A2F0D5B00008CFE70 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
