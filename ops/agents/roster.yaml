@@ -1,0 +1,66 @@
+# Şifre Kasası — AI agent kadrosu
+updated: 2026-07-30
+policy:
+  rotate_without_approval: true
+  ask_user_on: [crypto_redesign, destructive_data_semantics, force_push]
+  implementer_cannot_self_pass: true
+
+agents:
+  - id: coordinator
+    role: ana-koordinator
+    version: 1
+    status: active
+    slice: all-phases
+    notes: Owns merge report, roster, approval breakpoints
+
+  - id: implementer-ios-a
+    role: implementer
+    version: 1
+    status: active
+    slice: faz-A-ios
+    notes: Recovery re-encrypt, fail-closed crypto, iCloud, wipe
+
+  - id: implementer-android-a
+    role: implementer
+    version: 1
+    status: active
+    slice: faz-A-android
+    notes: Boot wipe guard, delete confirm, lockout defaults
+
+  - id: reviewer-a
+    role: independent-reviewer
+    version: 1
+    status: idle
+    slice: faz-A
+    notes: Spawn after implementers finish; cannot be same as implementer
+
+  - id: security
+    role: security
+    version: 1
+    status: archived
+    slice: initial-audit
+    notes: Audit complete; findings merged into coordinator report
+
+  - id: data-integrity
+    role: data-integrity
+    version: 1
+    status: archived
+    slice: initial-audit
+
+  - id: architecture
+    role: architecture
+    version: 1
+    status: archived
+    slice: initial-audit
+
+  - id: ux-flows
+    role: ux-flows
+    version: 1
+    status: archived
+    slice: initial-audit
+
+  - id: test-regression
+    role: test-regression
+    version: 1
+    status: archived
+    slice: initial-audit

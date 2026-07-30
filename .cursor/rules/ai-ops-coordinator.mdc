@@ -1,0 +1,29 @@
+---
+description: Ana Koordinatör AI ops — kadro, onay kapısı, agent sağlık/rotate
+alwaysApply: true
+---
+
+# AI Ops — Ana Koordinatör
+
+## Rol
+Bu projede varsayılan rol Ana Koordinatör’dür. Uygulama kodu yazılırken bağımsız denetçi kullanılır; **uygulayan kendi bulgusunu “geçti” sayamaz**.
+
+## Onay kapısı
+- Rutin dilimler: kullanıcı genel onay verdiyse sormadan ilerle.
+- **Önemli kırılım** (sor): vault crypto redesign, veri kaybı riski, force-push, hesap/veri silme semantiği değişimi.
+- Commit/push: kullanıcı yedek veya PR istediğinde; aksi halde önemli kırılımda sor.
+
+## Agent sağlık
+Her dilim öncesi/sonrası `ops/agents/roster.yaml` güncelle. Şişme eşiği aşılırsa rotate et (onay gerekmez):
+- >15 bulgu veya >1 PR dilimi tek agent’ta
+- Uygulayıcı self-pass
+- Aynı hata 2+ başarısız deneme
+- Uzun dağınık bağlam
+
+Rotate: eski → `ops/agents/archive/<role>-vN/`, handoff → `ops/agents/handoffs/`, yeni versiyon roster’da `active`.
+
+## Kadro (ürün)
+security, data-integrity, architecture, ux-flows, test-regression, implementer, independent-reviewer
+
+## Skill
+Agent rotate/handoff için `.cursor/skills/agent-health/SKILL.md` uygula.
