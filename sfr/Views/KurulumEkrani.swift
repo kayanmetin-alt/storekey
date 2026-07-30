@@ -2,7 +2,7 @@
 //  KurulumEkrani.swift
 //  sfr
 //
-//  Setup screen for initial password creation
+//  Setup screen for initial password creation — Calm Vault
 //
 
 import SwiftUI
@@ -20,138 +20,184 @@ struct KurulumEkrani: View {
     @State private var gizle1 = true
     @State private var gizle2 = true
     @State private var isLoading = false
+    @State private var appeared = false
     
     enum Field { case pass1, pass2, question, answer }
     @FocusState private var focusedField: Field?
     
+    private var brandName: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+            ?? "Şifre Kasası"
+    }
+    
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    VStack(spacing: 12) {
-                        Image(systemName: "lock.shield.fill")
-                            .font(.system(size: 44))
-                            .foregroundStyle(.blue.opacity(0.8))
-                        Text("Kasanızı Oluşturun")
-                            .font(.title2)
-                            .fontWeight(.bold)
-                            .multilineTextAlignment(.center)
-                        Text("Güçlü bir ana parola belirleyin.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowSeparator(.hidden)
-                }
+            ZStack {
+                VaultAtmosphere(kind: .vault)
                 
-                Section(
-                    header: Text("Ana Parola"),
-                    footer: Text("Bu parola verilerinizi şifreler. Yeni cihazda aynı parolayı girerek iCloud yedeklerinize erişebilirsiniz.")
-                ) {
-                    HStack {
-                        ZStack(alignment: .leading) {
-                            if gizle1 {
-                                OzelSifreAlani(baslik: "Parola", yazi: $yeniParola)
-                                    .focused($focusedField, equals: .pass1)
-                            } else {
-                                TextField("Parola", text: $yeniParola)
-                                    .font(.system(size: 18, weight: .medium, design: .monospaced))
-                                    .frame(height: 35)
-                                    .autocorrectionDisabled()
-                                    .textInputAutocapitalization(.never)
-                                    .focused($focusedField, equals: .pass1)
-                                    .onChange(of: yeniParola) { _, n in
-                                        if n.count > AppConstants.maxPasswordLength {
-                                            yeniParola = String(n.prefix(AppConstants.maxPasswordLength))
-                                        }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 28) {
+                        VStack(spacing: 12) {
+                            Image(systemName: "lock.shield.fill")
+                                .font(.system(size: 44, weight: .medium))
+                                .foregroundStyle(VaultColor.accent)
+                                .scaleEffect(appeared ? 1 : 0.94)
+                                .opacity(appeared ? 1 : 0)
+                            
+                            Text(brandName)
+                                .font(VaultFont.brand(34))
+                                .foregroundStyle(VaultColor.ink)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                            
+                            Text("Kasanızı Oluşturun")
+                                .font(VaultFont.headline(22))
+                                .foregroundStyle(VaultColor.ink)
+                                .frame(maxWidth: .infinity)
+                            
+                            Text("Güçlü bir ana parola belirleyin.")
+                                .font(VaultFont.body(15))
+                                .foregroundStyle(VaultColor.inkMuted)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .padding(.top, 12)
+                        
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Ana Parola")
+                                .font(VaultFont.caption(13))
+                                .foregroundStyle(VaultColor.inkMuted)
+                            
+                            HStack {
+                                ZStack(alignment: .leading) {
+                                    if gizle1 {
+                                        OzelSifreAlani(baslik: "Parola", yazi: $yeniParola)
+                                            .focused($focusedField, equals: .pass1)
+                                    } else {
+                                        TextField("Parola", text: $yeniParola)
+                                            .font(VaultFont.mono(18))
+                                            .frame(height: 35)
+                                            .autocorrectionDisabled()
+                                            .textInputAutocapitalization(.never)
+                                            .focused($focusedField, equals: .pass1)
+                                            .onChange(of: yeniParola) { _, n in
+                                                if n.count > AppConstants.maxPasswordLength {
+                                                    yeniParola = String(n.prefix(AppConstants.maxPasswordLength))
+                                                }
+                                            }
                                     }
+                                }
+                                .onSubmit { focusedField = .pass2 }
+                                Button(action: { gizle1.toggle() }) {
+                                    Image(systemName: gizle1 ? "eye.slash" : "eye")
+                                        .foregroundStyle(VaultColor.inkMuted)
+                                }
+                            }
+                            .vaultLockFieldChrome()
+                            
+                            HStack {
+                                ZStack(alignment: .leading) {
+                                    if gizle2 {
+                                        OzelSifreAlani(baslik: "Tekrar", yazi: $yeniParolaTekrar)
+                                            .focused($focusedField, equals: .pass2)
+                                    } else {
+                                        TextField("Tekrar", text: $yeniParolaTekrar)
+                                            .font(VaultFont.mono(18))
+                                            .frame(height: 35)
+                                            .autocorrectionDisabled()
+                                            .textInputAutocapitalization(.never)
+                                            .focused($focusedField, equals: .pass2)
+                                            .onChange(of: yeniParolaTekrar) { _, n in
+                                                if n.count > AppConstants.maxPasswordLength {
+                                                    yeniParolaTekrar = String(n.prefix(AppConstants.maxPasswordLength))
+                                                }
+                                            }
+                                    }
+                                }
+                                .onSubmit { focusedField = .question }
+                                Button(action: { gizle2.toggle() }) {
+                                    Image(systemName: gizle2 ? "eye.slash" : "eye")
+                                        .foregroundStyle(VaultColor.inkMuted)
+                                }
+                            }
+                            .vaultLockFieldChrome()
+                            
+                            Text("Bu parola verilerinizi şifreler.")
+                                .font(VaultFont.caption(12))
+                                .foregroundStyle(VaultColor.inkMuted)
+                        }
+                        
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Kurtarma Bilgileri")
+                                .font(VaultFont.caption(13))
+                                .foregroundStyle(VaultColor.inkMuted)
+                            
+                            TextField("Güvenlik Sorusu", text: $soru)
+                                .font(VaultFont.body(16))
+                                .autocorrectionDisabled()
+                                .focused($focusedField, equals: .question)
+                                .submitLabel(.next)
+                                .onSubmit { focusedField = .answer }
+                                .vaultLockFieldChrome()
+                            
+                            TextField("Cevabı", text: $cevap)
+                                .font(VaultFont.body(16))
+                                .autocorrectionDisabled()
+                                .focused($focusedField, equals: .answer)
+                                .submitLabel(.done)
+                                .onSubmit { hideKeyboard() }
+                                .vaultLockFieldChrome()
+                        }
+                        
+                        if !hata.isEmpty {
+                            Text(hata)
+                                .foregroundStyle(VaultColor.danger)
+                                .font(VaultFont.caption())
+                        }
+                        
+                        Button {
+                            kurulumuTamamla()
+                        } label: {
+                            if isLoading {
+                                ProgressView()
+                                    .tint(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                            } else {
+                                Text("Kasanı Oluştur")
+                                    .frame(maxWidth: .infinity)
                             }
                         }
-                        .onSubmit { focusedField = .pass2 }
-                        Button(action: { gizle1.toggle() }) {
-                            Image(systemName: gizle1 ? "eye.slash" : "eye")
-                                .foregroundColor(.gray)
-                        }
+                        .buttonStyle(VaultPrimaryButtonStyle())
+                        .disabled(isLoading)
+                        .padding(.bottom, 32)
                     }
-                    HStack {
-                        ZStack(alignment: .leading) {
-                            if gizle2 {
-                                OzelSifreAlani(baslik: "Tekrar", yazi: $yeniParolaTekrar)
-                                    .focused($focusedField, equals: .pass2)
-                            } else {
-                                TextField("Tekrar", text: $yeniParolaTekrar)
-                                    .font(.system(size: 18, weight: .medium, design: .monospaced))
-                                    .frame(height: 35)
-                                    .autocorrectionDisabled()
-                                    .textInputAutocapitalization(.never)
-                                    .focused($focusedField, equals: .pass2)
-                                    .onChange(of: yeniParolaTekrar) { _, n in
-                                        if n.count > AppConstants.maxPasswordLength {
-                                            yeniParolaTekrar = String(n.prefix(AppConstants.maxPasswordLength))
-                                        }
-                                    }
-                            }
-                        }
-                        .onSubmit { focusedField = .question }
-                        Button(action: { gizle2.toggle() }) {
-                            Image(systemName: gizle2 ? "eye.slash" : "eye")
-                                .foregroundColor(.gray)
-                        }
-                    }
+                    .padding(.horizontal, 24)
+                    .opacity(appeared ? 1 : 0)
+                    .offset(y: appeared ? 0 : 8)
                 }
-                
-                Section(
-                    header: Text("Kurtarma Bilgileri"),
-                    footer: Text("Yeni bir cihaza geçtiğinizde, iCloud'daki verilerinizi indirebilmek için bu parolanın aynısını girmeniz gerekir.")
-                ) {
-                    TextField("Güvenlik Sorusu", text: $soru)
-                        .autocorrectionDisabled()
-                        .focused($focusedField, equals: .question)
-                        .submitLabel(.next)
-                        .onSubmit { focusedField = .answer }
-                    TextField("Cevabı", text: $cevap)
-                        .autocorrectionDisabled()
-                        .focused($focusedField, equals: .answer)
-                        .submitLabel(.done)
-                        .onSubmit { hideKeyboard() }
-                }
-                
-                Section {
-                    if !hata.isEmpty {
-                        Text(hata)
-                            .foregroundColor(.red)
-                            .font(.caption)
-                    }
-                    Button("Kasanı Oluştur") {
-                        kurulumuTamamla()
-                    }
-                    .bold()
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.blue)
-                    .foregroundColor(.white)
-                    .disabled(isLoading)
-                    if isLoading {
-                        HStack {
-                            Spacer()
-                            ProgressView()
-                            Spacer()
-                        }
-                    }
+                .scrollDismissesKeyboard(.interactively)
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Kurulum")
+                        .font(VaultFont.caption(14))
+                        .foregroundStyle(VaultColor.inkMuted)
                 }
             }
-            .navigationTitle("Kurulum")
-            .scrollDismissesKeyboard(.interactively)
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.5)) {
+                appeared = true
+            }
         }
     }
     
     private func kurulumuTamamla() {
         hata = ""
         
-        // Validation
         let validationResult = PasswordValidator.validateSetup(
             password: yeniParola,
             confirmation: yeniParolaTekrar

@@ -7,13 +7,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,10 +25,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sifrekutusu.sfr.data.settings.SettingsState
 import com.sifrekutusu.sfr.ui.LocalAppContainer
 import com.sifrekutusu.sfr.ui.components.PasswordField
+import com.sifrekutusu.sfr.ui.theme.Ink
+import com.sifrekutusu.sfr.ui.theme.OnSlate
+import com.sifrekutusu.sfr.ui.theme.TealInk
+import com.sifrekutusu.sfr.ui.theme.VaultAtmosphere
 import com.sifrekutusu.sfr.util.PasswordValidator
 import kotlinx.coroutines.launch
 
@@ -97,12 +105,18 @@ fun SettingsScreen(
         }
     }
 
+    VaultAtmosphere {
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text("Ayarlar") },
+                title = { Text("Ayarlar", color = Ink) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 actions = {
-                    Button(onClick = onDone) { Text("Bitti") }
+                    Button(
+                        onClick = onDone,
+                        colors = ButtonDefaults.buttonColors(containerColor = TealInk, contentColor = OnSlate)
+                    ) { Text("Bitti") }
                 }
             )
         }
@@ -142,7 +156,8 @@ fun SettingsScreen(
 
             Button(
                 onClick = onOpenRecycleBin,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = TealInk, contentColor = OnSlate)
             ) {
                 Text("Silinen Şifreler (30 gün)")
             }
@@ -157,7 +172,12 @@ fun SettingsScreen(
                 PasswordField(label = "Mevcut Parola", value = oldPass, onValueChange = { oldPass = it })
                 PasswordField(label = "Yeni Parola", value = newPass, onValueChange = { newPass = it })
                 PasswordField(label = "Tekrar", value = newPass2, onValueChange = { newPass2 = it })
-                Button(onClick = { changePassword() }, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = { changePassword() },
+                    enabled = !loading,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = TealInk, contentColor = OnSlate)
+                ) {
                     Text("Parolayı Güncelle")
                 }
             }
@@ -179,8 +199,9 @@ fun SettingsScreen(
             if (message.isNotBlank()) {
                 Text(message, color = MaterialTheme.colorScheme.error)
             }
-            if (loading) CircularProgressIndicator()
+            if (loading) CircularProgressIndicator(color = TealInk)
         }
+    }
     }
 }
 
@@ -194,8 +215,12 @@ private fun SettingRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(title)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Text(title, color = Ink)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(checkedTrackColor = TealInk)
+        )
     }
 }
 

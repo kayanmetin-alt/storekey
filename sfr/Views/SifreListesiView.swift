@@ -128,6 +128,8 @@ struct SifreListesiView: View {
     var body: some View {
         NavigationStack {
             ZStack {
+                VaultAtmosphere(kind: .vault)
+                
                 List {
                     if aramaAktif {
                         Section {
@@ -182,14 +184,14 @@ struct SifreListesiView: View {
                                     } label: {
                                         Label("Dosyaya taşı", systemImage: "folder")
                                     }
-                                    .tint(.blue)
+                                    .tint(VaultColor.accent)
                                 }
                                 Button {
                                     duzenlenecekKayit = kayit
                                 } label: {
                                     Label("Düzenle", systemImage: "pencil")
                                 }
-                                .tint(.orange)
+                                .tint(VaultColor.accentSoft)
                             }
                         case .ayrac(let ayrac):
                             AyracSatiriView(ayrac: ayrac)
@@ -231,6 +233,7 @@ struct SifreListesiView: View {
                 }
                 .environment(\.editMode, $editMode)
                 .scrollDismissesKeyboard(.interactively)
+                .scrollContentBackground(.hidden)
                 .searchable(
                     text: $aramaMetni,
                     isPresented: $aramaAktif,
@@ -254,6 +257,7 @@ struct SifreListesiView: View {
                 }
             }
             .navigationTitle("Şifrelerim")
+            .tint(VaultColor.accent)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(action: {
@@ -261,7 +265,7 @@ struct SifreListesiView: View {
                         ayarlarAcik = true
                     }) {
                         Image(systemName: "gearshape.fill")
-                            .foregroundColor(.gray)
+                            .foregroundStyle(VaultColor.inkMuted)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -476,7 +480,7 @@ private struct DosyaSatirWithDropView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.plain)
-        .listRowBackground(Color.blue.opacity(0.06))
+        .listRowBackground(VaultColor.accent.opacity(0.06))
     }
 }
 
@@ -625,7 +629,7 @@ private struct EmojiFilterBar: View {
                         .fontWeight(secili == nil ? .semibold : .regular)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(secili == nil ? Color.blue.opacity(0.2) : Color.gray.opacity(0.1))
+                        .background(secili == nil ? VaultColor.accent.opacity(0.18) : Color.gray.opacity(0.1))
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -638,7 +642,7 @@ private struct EmojiFilterBar: View {
                         Text(emoji)
                             .font(.body)
                             .frame(width: 28, height: 28)
-                            .background(isOn ? Color.blue.opacity(0.3) : Color.gray.opacity(0.1))
+                            .background(isOn ? VaultColor.accent.opacity(0.28) : Color.gray.opacity(0.1))
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)

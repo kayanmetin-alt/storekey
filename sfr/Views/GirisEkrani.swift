@@ -2,7 +2,7 @@
 //  GirisEkrani.swift
 //  sfr
 //
-//  Login screen with biometric authentication
+//  Login screen with biometric authentication — Calm Vault
 //
 
 import SwiftUI
@@ -19,8 +19,9 @@ struct GirisEkrani: View {
     @State private var girilen = ""
     @State private var kurtarmaModu = false
     @State private var titremeSayisi: CGFloat = 0
-    @State private var yaziRengi: Color = .black
+    @State private var fieldError = false
     @State private var errorMessage = ""
+    @State private var appeared = false
     
     /// Bumps each second so lockout remaining seconds re-render.
     @State private var tick = 0
@@ -30,119 +31,142 @@ struct GirisEkrani: View {
         return settings.isSystemLocked()
     }
     
+    private var brandName: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+            ?? "Şifre Kasası"
+    }
+    
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            VaultAtmosphere(kind: .lock)
                 .onTapGesture { hideKeyboard() }
             
-            VStack(spacing: 25) {
+            VStack(spacing: 0) {
+                Spacer(minLength: 48)
+                
                 if !kurtarmaModu {
-                    Image(systemName: "lock.shield.fill")
-                        .font(.system(size: 80))
-                        .foregroundColor(lockoutStatus.locked ? .red : Color(red: 0.3, green: 0.55, blue: 0.9))
-                        .onTapGesture {
-                            if !lockoutStatus.locked {
-                                faceIDDene()
-                            }
-                        }
-                    
-                    if lockoutStatus.locked {
-                        VStack(spacing: 10) {
-                            Text("Sistem Kilitlendi")
-                                .font(.title)
-                                .bold()
-                                .foregroundColor(.red)
-                            Text("Çok fazla hatalı deneme.")
-                                .foregroundColor(.gray)
-                            Text("\(lockoutStatus.remainingSeconds) saniye bekleyin")
-                                .font(.headline)
-                                .foregroundColor(.white)
-                                .monospacedDigit()
-                        }
-                        .padding()
-                        .transition(.opacity)
-                    } else {
-                        Text("Kasa Kilitli")
-                            .font(.title)
-                            .bold()
-                            .foregroundColor(.white)
-                        
-                        ZStack {
-                            if girilen.isEmpty {
-                                Text("Parola")
-                                    .foregroundColor(.gray)
-                            } else {
-                                Text(String(repeating: "•", count: girilen.count))
-                                    .foregroundColor(.primary)
-                            }
-                            
-                            TextField("", text: $girilen)
-                                .foregroundColor(.clear)
-                                .keyboardType(.default)
-                                .autocorrectionDisabled()
-                                .textInputAutocapitalization(.never)
-                                .multilineTextAlignment(.center)
-                                .tint(.clear)
-                                .onChange(of: girilen) { _, newValue in
-                                    if newValue.count > AppConstants.maxPasswordLength {
-                                        girilen = String(newValue.prefix(AppConstants.maxPasswordLength))
-                                    }
-                                    // Otomatik giriş yapma - kullanıcı butona bassın
+                    VStack(spacing: 20) {
+                        Image(systemName: "lock.shield.fill")
+                            .font(.system(size: 56, weight: .medium))
+                            .foregroundStyle(lockoutStatus.locked ? VaultColor.danger : VaultColor.accentSoft)
+                            .scaleEffect(appeared ? 1 : 0.92)
+                            .opacity(appeared ? 1 : 0)
+                            .onTapGesture {
+                                if !lockoutStatus.locked {
+                                    faceIDDene()
                                 }
-                        }
-                        .font(.system(size: 18, weight: .medium, design: .monospaced))
-                        .frame(height: 35)
-                        .padding(10)
-                        .background(Color.white)
-                        .cornerRadius(10)
-                        .padding(.horizontal, 40)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(yaziRengi == .red ? Color.red : Color.clear, lineWidth: 2)
-                                .padding(.horizontal, 40)
-                        )
-                        .modifier(ShakeEffect(animatableData: titremeSayisi))
-                        
-                        if !errorMessage.isEmpty {
-                            Text(errorMessage)
-                                .foregroundColor(.red)
-                                .font(.caption)
-                                .padding(.horizontal, 40)
-                        }
-                        
-                        Button("Giriş Yap") {
-                            girisYap()
-                        }
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
-                        .padding(.horizontal, 40)
-                        
-                        if settings.faceIdKullan {
-                            Button {
-                                faceIDDene()
-                            } label: {
-                                Label("Face ID ile Tekrar Dene", systemImage: "faceid")
                             }
-                            .foregroundColor(.blue)
-                            .padding(.top, 4)
-                        }
+                            .accessibilityLabel("Biyometrik kilit")
                         
-                        Button("Parolamı Unuttum") {
-                            kurtarmaModu = true
+                        Text(brandName)
+                            .font(VaultFont.brand(36))
+                            .foregroundStyle(VaultColor.onSlate)
+                            .multilineTextAlignment(.center)
+                            .offset(y: appeared ? 0 : 12)
+                            .opacity(appeared ? 1 : 0)
+                        
+                        if lockoutStatus.locked {
+                            VStack(spacing: 8) {
+                                Text("Sistem Kilitlendi")
+                                    .font(VaultFont.headline(22))
+                                    .foregroundStyle(VaultColor.danger)
+                                Text("Çok fazla hatalı deneme.")
+                                    .font(VaultFont.body(15))
+                                    .foregroundStyle(VaultColor.onSlateMuted)
+                                Text("\(lockoutStatus.remainingSeconds) saniye bekleyin")
+                                    .font(VaultFont.mono(17))
+                                    .foregroundStyle(VaultColor.onSlate)
+                                    .monospacedDigit()
+                            }
+                            .padding(.top, 8)
+                        } else {
+                            Text("Kasa Kilitli")
+                                .font(VaultFont.headline(20))
+                                .foregroundStyle(VaultColor.onSlate)
+                            
+                            Text("Ana parolanızla veya biyometrikle açın.")
+                                .font(VaultFont.body(15))
+                                .foregroundStyle(VaultColor.onSlateMuted)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 32)
+                            
+                            VStack(spacing: 14) {
+                                ZStack {
+                                    if girilen.isEmpty {
+                                        Text("Parola")
+                                            .foregroundStyle(VaultColor.inkMuted)
+                                    } else {
+                                        Text(String(repeating: "•", count: girilen.count))
+                                            .foregroundStyle(VaultColor.ink)
+                                    }
+                                    
+                                    TextField("", text: $girilen)
+                                        .foregroundColor(.clear)
+                                        .keyboardType(.default)
+                                        .autocorrectionDisabled()
+                                        .textInputAutocapitalization(.never)
+                                        .multilineTextAlignment(.center)
+                                        .tint(.clear)
+                                        .onChange(of: girilen) { _, newValue in
+                                            if newValue.count > AppConstants.maxPasswordLength {
+                                                girilen = String(newValue.prefix(AppConstants.maxPasswordLength))
+                                            }
+                                        }
+                                }
+                                .font(VaultFont.mono(18))
+                                .frame(height: 24)
+                                .vaultLockFieldChrome(isError: fieldError)
+                                .padding(.horizontal, 36)
+                                .modifier(ShakeEffect(animatableData: titremeSayisi))
+                                
+                                if !errorMessage.isEmpty {
+                                    Text(errorMessage)
+                                        .foregroundStyle(VaultColor.danger)
+                                        .font(VaultFont.caption())
+                                        .padding(.horizontal, 36)
+                                }
+                                
+                                Button("Giriş Yap") {
+                                    girisYap()
+                                }
+                                .buttonStyle(VaultPrimaryButtonStyle())
+                                .padding(.horizontal, 36)
+                                
+                                if settings.faceIdKullan {
+                                    Button {
+                                        faceIDDene()
+                                    } label: {
+                                        Label("Face ID ile Tekrar Dene", systemImage: "faceid")
+                                            .font(VaultFont.body(15))
+                                    }
+                                    .foregroundStyle(VaultColor.accentSoft)
+                                    .padding(.top, 2)
+                                }
+                                
+                                Button("Parolamı Unuttum") {
+                                    kurtarmaModu = true
+                                }
+                                .font(VaultFont.caption(14))
+                                .foregroundStyle(VaultColor.onSlateMuted)
+                                .padding(.top, 6)
+                            }
+                            .opacity(appeared ? 1 : 0)
+                            .offset(y: appeared ? 0 : 10)
                         }
-                        .foregroundColor(.gray)
-                        .padding(.top)
                     }
                 } else {
                     KurtarmaView(kurtarmaModu: $kurtarmaModu)
                 }
+                
+                Spacer(minLength: 40)
             }
         }
         .onAppear {
             CryptoHelper.shared.recoverPendingPasswordChangeIfNeeded(context: context)
+            withAnimation(.easeOut(duration: 0.55)) {
+                appeared = true
+            }
             if !lockoutStatus.locked && settings.faceIdKullan {
                 faceIDDene()
             }
@@ -175,14 +199,14 @@ struct GirisEkrani: View {
                     errorMessage = "Yanlış parola"
                     withAnimation {
                         titremeSayisi += 1
-                        yaziRengi = .red
+                        fieldError = true
                     }
                     if settings.guvenlikKilidiAktif {
                         settings.incrementFailedAttempts()
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                         withAnimation {
-                            yaziRengi = .black
+                            fieldError = false
                             girilen = ""
                             errorMessage = ""
                         }

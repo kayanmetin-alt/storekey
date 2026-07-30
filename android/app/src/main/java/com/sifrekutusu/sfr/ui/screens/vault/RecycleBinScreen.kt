@@ -19,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,10 +27,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sifrekutusu.sfr.ui.LocalAppContainer
+import com.sifrekutusu.sfr.ui.theme.Ink
+import com.sifrekutusu.sfr.ui.theme.TealInk
+import com.sifrekutusu.sfr.ui.theme.VaultAtmosphere
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -69,63 +74,60 @@ fun RecycleBinScreen(
         )
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Geri Dönüşüm Kutusu") },
-                navigationIcon = {
-                    IconButton(onClick = onDone) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-                actions = {
-                    if (deleted.isNotEmpty()) {
-                        TextButton(onClick = { confirmEmpty = true }) {
-                            Text("Boşalt")
+    VaultAtmosphere {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Geri Dönüşüm Kutusu", color = Ink) },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    navigationIcon = {
+                        IconButton(onClick = onDone) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = TealInk)
+                        }
+                    },
+                    actions = {
+                        if (deleted.isNotEmpty()) {
+                            TextButton(onClick = { confirmEmpty = true }) {
+                                Text("Boşalt", color = TealInk)
+                            }
                         }
                     }
-                }
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = "Silinen şifreler 30 gün içinde geri yüklenebilir. Bu süre sonunda kalıcı olarak silinir.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                )
+            }
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "Silinen şifreler 30 gün içinde geri yüklenebilir. Bu süre sonunda kalıcı olarak silinir.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
-            if (deleted.isEmpty()) {
-                Text("Çöp Kutusu Boş", style = MaterialTheme.typography.bodyLarge)
-            } else {
-                val dateFormat = remember {
-                    SimpleDateFormat("d MMM yyyy", Locale("tr"))
-                }
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(deleted, key = { it.id }) { item ->
-                        androidx.compose.material3.Card(
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
+                if (deleted.isEmpty()) {
+                    Text("Çöp Kutusu Boş", style = MaterialTheme.typography.bodyLarge, color = Ink)
+                } else {
+                    val dateFormat = remember {
+                        SimpleDateFormat("d MMM yyyy", Locale("tr"))
+                    }
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        items(deleted, key = { it.id }) { item ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(12.dp),
+                                    .padding(vertical = 10.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
-                                    Text(item.siteName, style = MaterialTheme.typography.titleMedium)
+                                    Text(item.siteName, style = MaterialTheme.typography.titleMedium, color = Ink)
                                     item.deletedAt?.let { ts ->
                                         Text(
                                             text = dateFormat.format(Date(ts)),
@@ -135,7 +137,7 @@ fun RecycleBinScreen(
                                     }
                                 }
                                 TextButton(onClick = { vm.restore(item) }) {
-                                    Text("Geri Yükle")
+                                    Text("Geri Yükle", color = TealInk)
                                 }
                             }
                         }

@@ -1,6 +1,5 @@
 package com.sifrekutusu.sfr.ui.screens.recovery
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,9 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +30,15 @@ import androidx.compose.ui.unit.dp
 import com.sifrekutusu.sfr.data.settings.SettingsState
 import com.sifrekutusu.sfr.ui.LocalAppContainer
 import com.sifrekutusu.sfr.ui.components.PasswordField
+import com.sifrekutusu.sfr.ui.theme.Danger
+import com.sifrekutusu.sfr.ui.theme.Ink
+import com.sifrekutusu.sfr.ui.theme.InkMuted
+import com.sifrekutusu.sfr.ui.theme.LockAtmosphere
+import com.sifrekutusu.sfr.ui.theme.OnSlate
+import com.sifrekutusu.sfr.ui.theme.OnSlateMuted
+import com.sifrekutusu.sfr.ui.theme.Success
+import com.sifrekutusu.sfr.ui.theme.SurfaceElevated
+import com.sifrekutusu.sfr.ui.theme.TealInk
 import com.sifrekutusu.sfr.util.AppConstants
 import com.sifrekutusu.sfr.util.PasswordValidator
 import kotlinx.coroutines.delay
@@ -104,55 +115,117 @@ fun RecoveryScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text("Parola Sıfırlama", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = Ink,
+        unfocusedTextColor = Ink,
+        focusedContainerColor = SurfaceElevated,
+        unfocusedContainerColor = SurfaceElevated,
+        focusedBorderColor = TealInk,
+        unfocusedBorderColor = Color.Transparent,
+        focusedLabelColor = TealInk,
+        unfocusedLabelColor = InkMuted,
+        cursorColor = TealInk,
+    )
 
-        if (locked) {
-            Spacer(Modifier.height(12.dp))
-            Text("Güvenlik Kilidi", color = Color.Red)
-            Text("$remaining", color = Color.Red, style = MaterialTheme.typography.displaySmall)
-            Text("saniye sonra tekrar deneyin", color = Color.Gray)
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Geri Dön") }
-            return@Column
-        }
-
-        if (success) {
-            Text("Başarılı", color = Color.Green)
-            Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Geri Dön") }
-            return@Column
-        }
-
-        if (step == 1) {
-            Text(settings.recoveryQuestion.ifBlank { "Güvenlik sorusu yok." }, color = Color.White)
-            OutlinedTextField(
-                value = answer,
-                onValueChange = { answer = it },
-                label = { Text("Cevabınız") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+    LockAtmosphere {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                "Parola Sıfırlama",
+                color = OnSlate,
+                style = MaterialTheme.typography.headlineMedium
             )
-            if (message.isNotBlank()) Text(message, color = Color.Yellow)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onDone, modifier = Modifier.weight(1f)) { Text("İptal") }
-                Button(onClick = { checkAnswer() }, modifier = Modifier.weight(1f)) { Text("Devam Et") }
+
+            if (locked) {
+                Spacer(Modifier.height(12.dp))
+                Text("Güvenlik Kilidi", color = Danger)
+                Text(
+                    "$remaining",
+                    color = Danger,
+                    style = MaterialTheme.typography.displayMedium
+                )
+                Text("saniye sonra tekrar deneyin", color = OnSlateMuted)
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = onDone,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = TealInk, contentColor = OnSlate)
+                ) { Text("Geri Dön") }
+                return@Column
             }
-        } else {
-            PasswordField(label = "Yeni Parola", value = newPass, onValueChange = { newPass = it })
-            PasswordField(label = "Tekrar", value = newPass2, onValueChange = { newPass2 = it })
-            if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onDone, modifier = Modifier.weight(1f)) { Text("İptal") }
-                Button(onClick = { resetPassword() }, modifier = Modifier.weight(1f), enabled = !loading) { Text("Kaydet") }
+
+            if (success) {
+                Text("Parolanız güncellendi.", color = Success)
+                Button(
+                    onClick = onDone,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = TealInk, contentColor = OnSlate)
+                ) { Text("Geri Dön") }
+                return@Column
+            }
+
+            if (step == 1) {
+                Text(
+                    settings.recoveryQuestion.ifBlank { "Güvenlik sorusu yok." },
+                    color = OnSlate,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                OutlinedTextField(
+                    value = answer,
+                    onValueChange = { answer = it },
+                    label = { Text("Cevabınız") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = fieldColors,
+                )
+                if (message.isNotBlank()) Text(message, color = Danger)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    TextButton(onClick = onDone, modifier = Modifier.weight(1f)) {
+                        Text("İptal", color = Danger)
+                    }
+                    Button(
+                        onClick = { checkAnswer() },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = TealInk, contentColor = OnSlate)
+                    ) { Text("Devam Et") }
+                }
+            } else {
+                PasswordField(
+                    label = "Yeni Parola",
+                    value = newPass,
+                    onValueChange = { newPass = it },
+                    onDarkSurface = true,
+                )
+                PasswordField(
+                    label = "Tekrar",
+                    value = newPass2,
+                    onValueChange = { newPass2 = it },
+                    onDarkSurface = true,
+                )
+                if (message.isNotBlank()) Text(message, color = Danger)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    TextButton(onClick = onDone, modifier = Modifier.weight(1f)) {
+                        Text("İptal", color = Danger)
+                    }
+                    Button(
+                        onClick = { resetPassword() },
+                        modifier = Modifier.weight(1f),
+                        enabled = !loading,
+                        colors = ButtonDefaults.buttonColors(containerColor = TealInk, contentColor = OnSlate)
+                    ) { Text("Kaydet") }
+                }
             }
         }
     }
 }
-

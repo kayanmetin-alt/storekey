@@ -2,7 +2,7 @@
 //  KurtarmaView.swift
 //  sfr
 //
-//  Password recovery view
+//  Password recovery view — Calm Vault slate surface
 //
 
 import SwiftUI
@@ -32,125 +32,131 @@ struct KurtarmaView: View {
     }
     
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 18) {
             if lockoutStatus.locked {
                 Image(systemName: "lock.slash.fill")
-                    .font(.largeTitle)
-                    .foregroundColor(.red)
+                    .font(.system(size: 40, weight: .medium))
+                    .foregroundStyle(VaultColor.danger)
                 Text("Güvenlik Kilidi")
-                    .font(.headline)
-                    .foregroundColor(.white)
+                    .font(VaultFont.headline())
+                    .foregroundStyle(VaultColor.onSlate)
                 Text("\(lockoutStatus.remainingSeconds)")
-                    .font(.system(size: 50, weight: .bold, design: .monospaced))
-                    .foregroundColor(.red)
+                    .font(VaultFont.mono(48))
+                    .foregroundStyle(VaultColor.danger)
                 Text("saniye sonra tekrar deneyin")
-                    .font(.caption)
-                    .foregroundColor(.gray)
+                    .font(VaultFont.caption())
+                    .foregroundStyle(VaultColor.onSlateMuted)
                 Button("Geri Dön") {
                     kurtarmaModu = false
                 }
-                .padding()
-                .background(Color.white)
-                .cornerRadius(10)
-                .padding(.top)
+                .buttonStyle(VaultPrimaryButtonStyle(filled: false))
+                .padding(.horizontal, 36)
+                .padding(.top, 8)
             } else {
                 Text("Parola Sıfırlama")
-                    .font(.title2)
-                    .bold()
-                    .foregroundColor(.white)
+                    .font(VaultFont.headline(24))
+                    .foregroundStyle(VaultColor.onSlate)
                 
                 if basarili {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.largeTitle)
-                        .foregroundColor(.green)
+                        .font(.system(size: 44))
+                        .foregroundStyle(VaultColor.success)
+                    Text("Parolanız güncellendi.")
+                        .font(VaultFont.body(15))
+                        .foregroundStyle(VaultColor.onSlateMuted)
                     Button("Geri Dön") {
                         kurtarmaModu = false
                     }
-                    .padding()
-                    .background(Color.white)
-                    .cornerRadius(10)
+                    .buttonStyle(VaultPrimaryButtonStyle())
+                    .padding(.horizontal, 36)
+                    .padding(.top, 8)
                 } else if adim == 1 {
                     Text(settings.guvenlikSorusu)
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .padding(.horizontal)
+                        .font(VaultFont.body(16))
+                        .foregroundStyle(VaultColor.onSlate)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 28)
                     
                     TextField("Cevabınız", text: $girilenCevap)
-                        .padding()
-                        .background(Color.white)
-                        .cornerRadius(10)
-                        .padding(.horizontal)
+                        .font(VaultFont.body(16))
+                        .foregroundStyle(VaultColor.ink)
+                        .vaultLockFieldChrome()
+                        .padding(.horizontal, 36)
                     
                     if !mesaj.isEmpty {
                         Text(mesaj)
-                            .foregroundColor(.yellow)
-                            .font(.caption)
-                            .padding(.horizontal)
+                            .foregroundStyle(VaultColor.danger)
+                            .font(VaultFont.caption())
+                            .padding(.horizontal, 36)
                     }
                     
-                    HStack {
+                    HStack(spacing: 16) {
                         Button("İptal") {
                             kurtarmaModu = false
                         }
-                        .foregroundColor(.red)
+                        .foregroundStyle(VaultColor.danger)
+                        .font(VaultFont.body(15))
+                        
                         Spacer()
+                        
                         Button("Devam Et") {
                             cevapKontrol()
                         }
-                        .padding()
-                        .background(Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(8)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(VaultColor.onSlate)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(VaultColor.accent)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .disabled(isLoading)
                     }
-                    .padding(.horizontal, 40)
+                    .padding(.horizontal, 36)
                 } else if adim == 2 {
                     OzelSifreAlani(baslik: "Yeni Parola", yazi: $yeniParola, imleciGizle: false)
-                        .padding()
-                        .background(Color.white)
-                        .cornerRadius(10)
-                        .padding(.horizontal)
+                        .vaultLockFieldChrome()
+                        .padding(.horizontal, 36)
                     
                     OzelSifreAlani(baslik: "Tekrar", yazi: $yeniParolaTekrar, imleciGizle: false)
-                        .padding()
-                        .background(Color.white)
-                        .cornerRadius(10)
-                        .padding(.horizontal)
+                        .vaultLockFieldChrome()
+                        .padding(.horizontal, 36)
                     
                     if !mesaj.isEmpty {
                         Text(mesaj)
-                            .foregroundColor(.red)
-                            .font(.caption)
-                            .padding(.horizontal)
+                            .foregroundStyle(VaultColor.danger)
+                            .font(VaultFont.caption())
+                            .padding(.horizontal, 36)
                     }
                     
-                    HStack {
+                    HStack(spacing: 16) {
                         Button("İptal") {
                             kurtarmaModu = false
                         }
-                        .foregroundColor(.red)
+                        .foregroundStyle(VaultColor.danger)
+                        .font(VaultFont.body(15))
+                        
                         Spacer()
+                        
                         Button("Kaydet") {
                             parolaSifirla()
                         }
-                        .padding()
-                        .background(Color.green)
-                        .foregroundColor(.white)
-                        .cornerRadius(8)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(VaultColor.onSlate)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(VaultColor.accent)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .disabled(isLoading)
+                        
                         if isLoading {
                             ProgressView()
-                                .padding(.leading, 8)
+                                .tint(VaultColor.accentSoft)
                         }
                     }
-                    .padding(.horizontal, 40)
+                    .padding(.horizontal, 36)
                 }
             }
         }
-        .padding()
-        .background(Color.gray.opacity(0.2))
-        .cornerRadius(20)
-        .padding()
+        .padding(.vertical, 8)
         .onTapGesture { hideKeyboard() }
         .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
             tick += 1

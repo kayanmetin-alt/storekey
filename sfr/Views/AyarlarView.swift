@@ -88,7 +88,7 @@ struct AyarlarView: View {
                         }
                         .bold()
                         .frame(maxWidth: .infinity)
-                        .foregroundColor(.blue)
+                        .foregroundStyle(VaultColor.accent)
                         .disabled(isLoading)
                         
                         if isLoading {
@@ -189,6 +189,7 @@ struct AyarlarView: View {
                 }
             }
             .navigationTitle("Ayarlar")
+            .tint(VaultColor.accent)
             .toolbar {
                 Button("Bitti") {
                     dismiss()

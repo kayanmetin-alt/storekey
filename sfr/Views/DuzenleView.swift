@@ -58,7 +58,7 @@ struct DuzenleView: View {
                                         Text(emoji)
                                             .font(.title2)
                                             .frame(width: 44, height: 44)
-                                            .background(seciliGrupEmoji == emoji ? Color.blue.opacity(0.2) : Color.gray.opacity(0.1))
+                                            .background(seciliGrupEmoji == emoji ? VaultColor.accent.opacity(0.18) : Color.gray.opacity(0.1))
                                             .clipShape(Circle())
                                     }
                                     .buttonStyle(.plain)

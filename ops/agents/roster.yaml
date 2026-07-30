@@ -11,50 +11,38 @@ agents:
     role: ana-koordinator
     version: 1
     status: active
-    slice: post-faz-B
-    notes: Faz A+B+C+D on main; design deferred
+    slice: post-design
+    notes: Faz A+B+C+D + Calm Vault design on main
 
   - id: design
     role: design
     version: 1
     status: idle
     slice: visual-refresh
-    notes: staff/design.md — Calm Vault UI deferred by user
+    notes: Calm Vault complete — handoffs/design-complete.md
 
-  - id: implementer-ios-b
+  - id: implementer-ios-design
     role: implementer
     version: 1
     status: archived
-    slice: faz-B-ios
+    slice: design-ios
 
-  - id: implementer-android-b
+  - id: implementer-android-design
     role: implementer
     version: 1
     status: archived
-    slice: faz-B-android
+    slice: design-android
+
+  - id: independent-reviewer-design
+    role: independent-reviewer
+    version: 1
+    status: archived
+    slice: design-calm-vault
+    notes: APPROVE_FOR_COMMIT
 
   - id: independent-reviewer-b
     role: independent-reviewer
     version: 4
     status: archived
     slice: faz-B-crypto
-    notes: APPROVE_FOR_COMMIT
-
-  - id: implementer-ios-d
-    role: implementer
-    version: 1
-    status: archived
-    slice: faz-D-ios
-
-  - id: implementer-android-d
-    role: implementer
-    version: 1
-    status: archived
-    slice: faz-D-android
-
-  - id: reviewer-d
-    role: independent-reviewer
-    version: 1
-    status: archived
-    slice: faz-D
     notes: APPROVE_FOR_COMMIT

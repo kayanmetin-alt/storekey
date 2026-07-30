@@ -5,8 +5,8 @@
 **Self-pass:** Yok — uygulamayı bağımsız review’a yollar  
 
 ## Şu an
-- Faz A + B + C + D → `main` (Faz B wrapped vault key)
-- Design track idle → `staff/design.md` (UI sonra)
+- Faz A + B + C + D + Calm Vault design → `main`
+- Design idle — optional polish only
 
 ## Bak
 - `../roster.yaml`

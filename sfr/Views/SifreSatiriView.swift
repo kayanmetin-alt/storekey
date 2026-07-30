@@ -2,7 +2,7 @@
 //  SifreSatiriView.swift
 //  sfr
 //
-//  Password row view component
+//  Password row view component — Calm Vault
 //
 
 import SwiftUI
@@ -28,22 +28,23 @@ struct SifreSatiriView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text(kayit.siteAdi)
-                    .font(.headline)
+                    .font(VaultFont.headline(17))
+                    .foregroundStyle(VaultColor.ink)
                 
                 if let klasorAdi, !klasorAdi.isEmpty {
                     Label(klasorAdi, systemImage: "folder")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .font(VaultFont.caption(11))
+                        .foregroundStyle(VaultColor.inkMuted)
                         .labelStyle(.titleAndIcon)
                 }
                 
                 if !listedeGizli || buSatirAcik {
                     Text(decryptPassword() ?? "Hata")
-                        .font(.monospaced(.subheadline)())
-                        .foregroundColor(.blue)
+                        .font(VaultFont.mono(14))
+                        .foregroundStyle(VaultColor.accent)
                 } else {
                     Text("••••••")
-                        .foregroundColor(.gray)
+                        .foregroundStyle(VaultColor.inkMuted)
                 }
             }
             
@@ -60,9 +61,9 @@ struct SifreSatiriView: View {
                 }
             }) {
                 Image(systemName: "doc.on.doc")
-                    .foregroundColor(.blue)
+                    .foregroundStyle(VaultColor.accent)
                     .padding(8)
-                    .background(Color.blue.opacity(0.1))
+                    .background(VaultColor.accent.opacity(0.12))
                     .clipShape(Circle())
             }
             .buttonStyle(BorderlessButtonStyle())
@@ -74,20 +75,17 @@ struct SifreSatiriView: View {
                     }
                 }) {
                     Image(systemName: buSatirAcik ? "eye.slash" : "eye")
-                        .foregroundColor(.gray)
+                        .foregroundStyle(VaultColor.inkMuted)
                         .padding(8)
                 }
                 .buttonStyle(BorderlessButtonStyle())
             }
         }
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
     }
     
     private func decryptPassword() -> String? {
-        do {
-            return try CryptoHelper.shared.decrypt(kayit.sifreliVeri)
-        } catch {
-            return nil
-        }
+        try? CryptoHelper.shared.decrypt(kayit.sifreliVeri)
     }
 }
