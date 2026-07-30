@@ -10,29 +10,46 @@ agents:
     role: ana-koordinator
     version: 1
     status: active
-    slice: faz-B-breakpoint
-    notes: Faz A committed; awaiting user on crypto redesign before Faz B
+    slice: faz-D-or-B-breakpoint
+    notes: Faz A+C committed; Faz B awaits user; Faz D next if B deferred
+
+  - id: implementer-ios-c
+    role: implementer
+    version: 1
+    status: archived
+    slice: faz-C-ios
+
+  - id: implementer-android-c
+    role: implementer
+    version: 1
+    status: archived
+    slice: faz-C-android
+
+  - id: reviewer-c
+    role: independent-reviewer
+    version: 1
+    status: archived
+    slice: faz-C
+    notes: REQUEST_CHANGES — clipboard scope
+
+  - id: reviewer-c-v2
+    role: independent-reviewer
+    version: 2
+    status: archived
+    slice: faz-C-clipboard-fix
+    notes: APPROVE_FOR_COMMIT
 
   - id: implementer-ios-a
     role: implementer
     version: 1
     status: archived
     slice: faz-A-ios
-    notes: Merged via Faz A commit after reviewer-a-v2 APPROVE
 
   - id: implementer-android-a
     role: implementer
     version: 1
     status: archived
     slice: faz-A-android
-    notes: Merged via Faz A commit after reviewer-a-v2 APPROVE
-
-  - id: reviewer-a
-    role: independent-reviewer
-    version: 1
-    status: archived
-    slice: faz-A
-    notes: REQUEST_CHANGES — wipe race
 
   - id: reviewer-a-v2
     role: independent-reviewer
@@ -40,33 +57,3 @@ agents:
     status: archived
     slice: faz-A-wipe-fix
     notes: APPROVE_FOR_COMMIT
-
-  - id: security
-    role: security
-    version: 1
-    status: archived
-    slice: initial-audit
-
-  - id: data-integrity
-    role: data-integrity
-    version: 1
-    status: archived
-    slice: initial-audit
-
-  - id: architecture
-    role: architecture
-    version: 1
-    status: archived
-    slice: initial-audit
-
-  - id: ux-flows
-    role: ux-flows
-    version: 1
-    status: archived
-    slice: initial-audit
-
-  - id: test-regression
-    role: test-regression
-    version: 1
-    status: archived
-    slice: initial-audit

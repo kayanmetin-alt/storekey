@@ -6,11 +6,13 @@ import com.sifrekutusu.sfr.data.db.PasswordRecord
 import com.sifrekutusu.sfr.data.repo.VaultRepository
 import com.sifrekutusu.sfr.data.settings.SettingsRepository
 import com.sifrekutusu.sfr.data.settings.SettingsState
+import com.sifrekutusu.sfr.util.AppConstants
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,6 +24,13 @@ class VaultViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsState())
 
     val records: StateFlow<List<PasswordRecord>> = vaultRepository.recordsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val deletedRecords: StateFlow<List<PasswordRecord>> = vaultRepository.deletedRecordsFlow
+        .map { list ->
+            val threshold = System.currentTimeMillis() - AppConstants.RECYCLE_BIN_RETENTION_MS
+            list.filter { (it.deletedAt ?: 0L) >= threshold }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _search = MutableStateFlow("")
@@ -36,6 +45,10 @@ class VaultViewModel(
     val filtered: StateFlow<List<PasswordRecord>> = combine(records, _search) { list, q ->
         if (q.isBlank()) list else list.filter { it.siteName.contains(q, ignoreCase = true) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    init {
+        viewModelScope.launch { vaultRepository.purgeExpiredDeleted() }
+    }
 
     fun setSearch(value: String) {
         _search.value = value
@@ -53,6 +66,18 @@ class VaultViewModel(
 
     fun delete(record: PasswordRecord) {
         viewModelScope.launch { vaultRepository.deleteRecord(record) }
+    }
+
+    fun restore(record: PasswordRecord) {
+        viewModelScope.launch { vaultRepository.restoreRecord(record) }
+    }
+
+    fun emptyRecycleBin() {
+        viewModelScope.launch { vaultRepository.emptyRecycleBin() }
+    }
+
+    fun purgeExpiredDeleted() {
+        viewModelScope.launch { vaultRepository.purgeExpiredDeleted() }
     }
 
     fun moveUp(index: Int) {
@@ -73,4 +98,3 @@ class VaultViewModel(
         viewModelScope.launch { vaultRepository.updateSortOrders(list) }
     }
 }
-

@@ -19,5 +19,11 @@ object AppConstants {
     // Recovery
     const val MAX_RECOVERY_ATTEMPTS = 3
     const val RECOVERY_LOCKOUT_BASE_SEC = 30L
+
+    // Clipboard
+    const val CLIPBOARD_CLEAR_DELAY_MS = 60_000L
+
+    // Soft-delete / recycle bin
+    const val RECYCLE_BIN_RETENTION_MS = 30L * 24 * 60 * 60 * 1000
 }
 

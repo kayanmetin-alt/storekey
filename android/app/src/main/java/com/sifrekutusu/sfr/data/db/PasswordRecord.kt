@@ -12,5 +12,6 @@ data class PasswordRecord(
     val updatedAt: Long,
     val pastEncrypted: List<String> = emptyList(),
     val sortOrder: Int = 0,
+    val deleted: Boolean = false,
+    val deletedAt: Long? = null,
 )
-

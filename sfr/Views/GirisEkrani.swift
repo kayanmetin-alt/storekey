@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import LocalAuthentication
+import Combine
 
 // MARK: - Login View
 struct GirisEkrani: View {
@@ -21,10 +22,12 @@ struct GirisEkrani: View {
     @State private var yaziRengi: Color = .black
     @State private var errorMessage = ""
     
-    @State private var timer: Timer?
+    /// Bumps each second so lockout remaining seconds re-render.
+    @State private var tick = 0
     
     private var lockoutStatus: (locked: Bool, remainingSeconds: Int) {
-        settings.isSystemLocked()
+        _ = tick
+        return settings.isSystemLocked()
     }
     
     var body: some View {
@@ -143,24 +146,10 @@ struct GirisEkrani: View {
             if !lockoutStatus.locked && settings.faceIdKullan {
                 faceIDDene()
             }
-            startTimer()
         }
-        .onDisappear {
-            stopTimer()
+        .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
+            tick += 1
         }
-    }
-    
-    private func startTimer() {
-        stopTimer()
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
-            // Timer sadece lockout kontrolü için
-            _ = settings.isSystemLocked()
-        }
-    }
-    
-    private func stopTimer() {
-        timer?.invalidate()
-        timer = nil
     }
     
     private func girisYap() {

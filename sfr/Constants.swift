@@ -18,10 +18,15 @@ struct AppConstants {
     static let requireSpecialChars = false
     
     // MARK: - Lockout Settings
-    static let autoLockTimeInterval: TimeInterval = 120  // 2 dakika (arka plan için)
-    static let inactivityTimeout: TimeInterval = 60  // 1 dakika (inaktivite için)
+    /// Foreground inactivity lock (ContentView). Background/inactive locks immediately when auto-lock is on.
+    static let inactivityTimeout: TimeInterval = 60  // 1 dakika
+    /// Kept aligned with inactivityTimeout for settings copy / future delayed-background use.
+    static let autoLockTimeInterval: TimeInterval = inactivityTimeout
     static let maxFailedAttempts = 5
     static let lockoutDuration: TimeInterval = 30  // 30 saniye
+    
+    // MARK: - Clipboard
+    static let clipboardExpiry: TimeInterval = 60  // kopyalanan sır ~60 sn sonra panodan düşer
     
     // MARK: - Recovery Settings
     static let maxRecoveryAttempts = 3

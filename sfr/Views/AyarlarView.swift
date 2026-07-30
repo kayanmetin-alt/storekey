@@ -35,7 +35,7 @@ struct AyarlarView: View {
                     Toggle("Listede Şifreleri Maskele", isOn: $settings.listedeGizli)
                     Toggle("Face ID ile Giriş", isOn: $settings.faceIdKullan)
                     Toggle("Güvenlik Kilidi (5 Yanlışta Kitle)", isOn: $settings.guvenlikKilidiAktif)
-                    Toggle("Otomatik Kilitleme (2 Dk)", isOn: $settings.otomatikKilitAktif)
+                    Toggle("Otomatik Kilitleme (1 Dk)", isOn: $settings.otomatikKilitAktif)
                 }
                 
                 Section {

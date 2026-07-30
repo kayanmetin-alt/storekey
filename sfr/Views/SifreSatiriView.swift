@@ -13,6 +13,8 @@ struct SifreSatiriView: View {
     @Binding var acikKayitID: UUID?
     var listedeGizli: Bool
     var bildirimTetikle: (String) -> Void
+    /// Shown under the site name when result is inside a folder (e.g. search).
+    var klasorAdi: String? = nil
     
     var buSatirAcik: Bool {
         acikKayitID == kayit.id
@@ -27,6 +29,13 @@ struct SifreSatiriView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(kayit.siteAdi)
                     .font(.headline)
+                
+                if let klasorAdi, !klasorAdi.isEmpty {
+                    Label(klasorAdi, systemImage: "folder")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .labelStyle(.titleAndIcon)
+                }
                 
                 if !listedeGizli || buSatirAcik {
                     Text(decryptPassword() ?? "Hata")
@@ -46,7 +55,7 @@ struct SifreSatiriView: View {
             
             Button(action: {
                 if let pass = decryptPassword() {
-                    UIPasteboard.general.string = pass
+                    UIPasteboard.general.setExpiringString(pass)
                     bildirimTetikle("Kopyalandı")
                 }
             }) {

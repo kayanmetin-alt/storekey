@@ -25,6 +25,7 @@ import com.sifrekutusu.sfr.ui.screens.settings.SettingsScreen
 import com.sifrekutusu.sfr.ui.screens.setup.SetupScreen
 import com.sifrekutusu.sfr.ui.screens.vault.AddEntryScreen
 import com.sifrekutusu.sfr.ui.screens.vault.EditEntryScreen
+import com.sifrekutusu.sfr.ui.screens.vault.RecycleBinScreen
 import com.sifrekutusu.sfr.ui.screens.vault.VaultListScreen
 import com.sifrekutusu.sfr.ui.state.AppStateViewModel
 
@@ -156,7 +157,14 @@ fun AppNavGraph(
                             navController.navigate(Routes.SETUP) {
                                 popUpTo(Routes.SETTINGS) { inclusive = true }
                             }
-                        }
+                        },
+                        onOpenRecycleBin = { navController.navigate(Routes.RECYCLE_BIN) },
+                    )
+                }
+
+                composable(Routes.RECYCLE_BIN) {
+                    RecycleBinScreen(
+                        onDone = { navController.popBackStack() }
                     )
                 }
             }

@@ -10,16 +10,19 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PasswordDao {
-    @Query("SELECT * FROM password_records ORDER BY sortOrder ASC")
-    fun observeAll(): Flow<List<PasswordRecord>>
+    @Query("SELECT * FROM password_records WHERE deleted = 0 ORDER BY sortOrder ASC")
+    fun observeActive(): Flow<List<PasswordRecord>>
+
+    @Query("SELECT * FROM password_records WHERE deleted = 1 ORDER BY deletedAt DESC")
+    fun observeDeleted(): Flow<List<PasswordRecord>>
 
     @Query("SELECT * FROM password_records WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): PasswordRecord?
 
-    @Query("SELECT COUNT(*) FROM password_records")
+    @Query("SELECT COUNT(*) FROM password_records WHERE deleted = 0")
     suspend fun count(): Int
 
-    @Query("SELECT MAX(sortOrder) FROM password_records")
+    @Query("SELECT MAX(sortOrder) FROM password_records WHERE deleted = 0")
     suspend fun maxSortOrder(): Int?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -31,7 +34,12 @@ interface PasswordDao {
     @Delete
     suspend fun delete(record: PasswordRecord)
 
+    @Query("DELETE FROM password_records WHERE deleted = 1 AND deletedAt IS NOT NULL AND deletedAt < :threshold")
+    suspend fun purgeDeletedBefore(threshold: Long)
+
+    @Query("DELETE FROM password_records WHERE deleted = 1")
+    suspend fun purgeAllDeleted()
+
     @Query("DELETE FROM password_records")
     suspend fun deleteAll()
 }
-

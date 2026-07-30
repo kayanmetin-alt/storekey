@@ -92,24 +92,37 @@ struct SifreListesiView: View {
     }
     
     private var filtrelenenListe: [ListeOgesi] {
-        var liste = birlestirilmisListe
-        if !aramaMetni.isEmpty {
-            liste = liste.filter { og in
-                if case .kayit(let k) = og {
-                    return k.siteAdi.localizedCaseInsensitiveContains(aramaMetni)
-                }
+        let araniyor = !aramaMetni.isEmpty || seciliEmojiFiltresi != nil
+        guard araniyor else { return birlestirilmisListe }
+        
+        // Arama / emoji: kök + klasör içi kayıtlar (klasör gezintisini bozmamak için yalnızca filtre aktifken)
+        let eslesen = kayitlar.filter { k in
+            if !aramaMetni.isEmpty && !k.siteAdi.localizedCaseInsensitiveContains(aramaMetni) {
                 return false
             }
-        }
-        if let emoji = seciliEmojiFiltresi {
-            liste = liste.filter { og in
-                switch og {
-                case .kayit(let k): return (k.grupEmoji.isEmpty ? "📄" : k.grupEmoji) == emoji
-                case .ayrac, .dosya: return false
-                }
+            if let emoji = seciliEmojiFiltresi {
+                let kayitEmoji = k.grupEmoji.isEmpty ? "📄" : k.grupEmoji
+                if kayitEmoji != emoji { return false }
             }
+            return true
         }
-        return liste
+        .sorted { a, b in
+            let aRoot = a.dosya == nil
+            let bRoot = b.dosya == nil
+            if aRoot != bRoot { return aRoot }
+            if aRoot { return a.sira < b.sira }
+            let aFolder = a.dosya?.baslik ?? ""
+            let bFolder = b.dosya?.baslik ?? ""
+            if aFolder != bFolder { return aFolder.localizedCaseInsensitiveCompare(bFolder) == .orderedAscending }
+            return a.dosyaIciSira < b.dosyaIciSira
+        }
+        return eslesen.map { .kayit($0) }
+    }
+    
+    private func klasorAdi(for kayit: SifreKaydi) -> String? {
+        guard let dosya = kayit.dosya else { return nil }
+        let ad = dosya.baslik.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ad.isEmpty ? "Yeni Dosya" : ad
     }
     
     var body: some View {
@@ -171,7 +184,8 @@ struct SifreListesiView: View {
                                 kayit: kayit,
                                 acikKayitID: $acikOlanKayitID,
                                 listedeGizli: settings.listedeGizli,
-                                bildirimTetikle: { msg in gosterBildirim(msg) }
+                                bildirimTetikle: { msg in gosterBildirim(msg) },
+                                klasorAdi: klasorAdi(for: kayit)
                             )
                             .draggable(kayit.id.uuidString)
                             .contextMenu {

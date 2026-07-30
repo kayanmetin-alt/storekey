@@ -6,6 +6,7 @@ import com.sifrekutusu.sfr.data.db.AppDatabase
 import com.sifrekutusu.sfr.data.repo.VaultRepository
 import com.sifrekutusu.sfr.data.secure.SecureStore
 import com.sifrekutusu.sfr.data.settings.SettingsRepository
+import com.sifrekutusu.sfr.util.ClipboardGuard
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -13,6 +14,7 @@ class AppContainer(context: Context) {
     val cryptoManager: CryptoManager by lazy { CryptoManager(appContext) }
     val secureStore: SecureStore by lazy { SecureStore(appContext) }
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(appContext) }
+    val clipboardGuard: ClipboardGuard by lazy { ClipboardGuard(appContext) }
 
     val database: AppDatabase by lazy { AppDatabase.create(appContext) }
     val vaultRepository: VaultRepository by lazy {

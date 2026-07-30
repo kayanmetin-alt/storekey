@@ -39,8 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -60,7 +58,6 @@ fun VaultListScreen(
     val vm: VaultViewModel = viewModel(factory = VaultViewModelFactory(container))
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val clipboard = LocalClipboardManager.current
 
     val settings by vm.settings.collectAsStateWithLifecycle()
     val records by vm.filtered.collectAsStateWithLifecycle()
@@ -76,7 +73,7 @@ fun VaultListScreen(
             title = { Text("Kaydı Sil") },
             text = {
                 Text(
-                    "\"${record.siteName}\" kaydı kalıcı olarak silinecektir. Bu işlem geri alınamaz."
+                    "\"${record.siteName}\" kaydı silinenlere gönderilecektir. 30 gün içinde geri yüklenebilir."
                 )
             },
             confirmButton = {
@@ -181,8 +178,11 @@ fun VaultListScreen(
                                             onClick = {
                                                 val pass = vm.decrypt(item.encryptedData)
                                                 if (pass != null) {
-                                                    clipboard.setText(AnnotatedString(pass))
-                                                    scope.launch { snackbarHostState.showSnackbar("Kopyalandı") }
+                                                    // Process-scoped clear survives leaving this screen.
+                                                    container.clipboardGuard.copySecret("password", pass)
+                                                    scope.launch {
+                                                        snackbarHostState.showSnackbar("Kopyalandı")
+                                                    }
                                                 }
                                             }
                                         ) {

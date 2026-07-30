@@ -74,7 +74,12 @@ fun EditEntryScreen(
 
     fun save() {
         val r = record ?: return
-        if (siteName.isBlank() || password.isBlank()) {
+        if (siteName.isBlank()) {
+            error = "Site adı boş olamaz"
+            return
+        }
+        // keepOld açıkken boş yeni şifre = yalnızca yeniden adlandır (iOS davranışı)
+        if (!keepOld && password.isBlank()) {
             error = "Site adı ve şifre boş olamaz"
             return
         }
@@ -143,9 +148,10 @@ fun EditEntryScreen(
 
             if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
 
+            val updateEnabled = !saving && siteName.isNotBlank() && (keepOld || password.isNotBlank())
             Button(
                 onClick = { save() },
-                enabled = !saving && siteName.isNotBlank() && password.isNotBlank(),
+                enabled = updateEnabled,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("GÜNCELLE")

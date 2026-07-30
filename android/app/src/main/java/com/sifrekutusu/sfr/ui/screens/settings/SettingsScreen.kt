@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     onDone: () -> Unit,
     onAccountDeleted: () -> Unit,
+    onOpenRecycleBin: () -> Unit,
 ) {
     val container = LocalAppContainer.current
     val scope = rememberCoroutineScope()
@@ -142,6 +143,13 @@ fun SettingsScreen(
                 checked = settings.autoLockEnabled,
                 onCheckedChange = { v -> scope.launch { container.settingsRepository.setAutoLockEnabled(v) } }
             )
+
+            Button(
+                onClick = onOpenRecycleBin,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Silinen Şifreler (30 gün)")
+            }
 
             SettingRow(
                 title = "Ana Parolamı Değiştir",

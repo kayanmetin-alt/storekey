@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import Combine
 
 // MARK: - Recovery View
 struct KurtarmaView: View {
@@ -22,10 +23,12 @@ struct KurtarmaView: View {
     @State private var basarili = false
     @State private var isLoading = false
     
-    @State private var timer: Timer?
+    /// Bumps each second so lockout remaining seconds re-render.
+    @State private var tick = 0
     
     private var lockoutStatus: (locked: Bool, remainingSeconds: Int) {
-        settings.isRecoveryLocked()
+        _ = tick
+        return settings.isRecoveryLocked()
     }
     
     var body: some View {
@@ -149,24 +152,9 @@ struct KurtarmaView: View {
         .cornerRadius(20)
         .padding()
         .onTapGesture { hideKeyboard() }
-        .onAppear {
-            startTimer()
+        .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
+            tick += 1
         }
-        .onDisappear {
-            stopTimer()
-        }
-    }
-    
-    private func startTimer() {
-        stopTimer()
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
-            _ = settings.isRecoveryLocked()
-        }
-    }
-    
-    private func stopTimer() {
-        timer?.invalidate()
-        timer = nil
     }
     
     private func cevapKontrol() {
