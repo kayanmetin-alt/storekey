@@ -7,16 +7,19 @@
 
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 
-// MARK: - List Item (Kayıt veya Ayraç)
+// MARK: - List Item (Kayıt, Ayraç veya Dosya)
 enum ListeOgesi: Identifiable {
     case kayit(SifreKaydi)
     case ayrac(SifreAyraci)
+    case dosya(SifreDosyasi)
     
     var id: UUID {
         switch self {
         case .kayit(let k): return k.id
         case .ayrac(let a): return a.id
+        case .dosya(let d): return d.id
         }
     }
     
@@ -24,6 +27,7 @@ enum ListeOgesi: Identifiable {
         switch self {
         case .kayit(let k): return k.sira
         case .ayrac(let a): return a.sira
+        case .dosya(let d): return d.sira
         }
     }
 }
@@ -33,6 +37,7 @@ struct SifreListesiView: View {
     @Environment(\.modelContext) private var context
     @Query(filter: #Predicate<SifreKaydi> { !$0.silindiMi }, sort: \SifreKaydi.sira, order: .forward) var kayitlar: [SifreKaydi]
     @Query(sort: \SifreAyraci.sira, order: .forward) var ayraclar: [SifreAyraci]
+    @Query(sort: \SifreDosyasi.sira, order: .forward) var dosyalar: [SifreDosyasi]
     @Binding var kilitAcildi: Bool
     @Binding var anaParolaVarMi: Bool
     @StateObject private var settings = SettingsManager.shared
@@ -40,10 +45,15 @@ struct SifreListesiView: View {
     @State private var ekleAcik = false
     @State private var ayarlarAcik = false
     @State private var ayracEkleAcik = false
+    @State private var dosyaEkleAcik = false
     @State private var acikOlanKayitID: UUID? = nil
     @State private var bildirimGoster = false
     @State private var duzenlenecekKayit: SifreKaydi? = nil
     @State private var duzenlenecekAyrac: SifreAyraci? = nil
+    @State private var duzenlenecekDosya: SifreDosyasi? = nil
+    @State private var acilacakDosya: SifreDosyasi? = nil
+    @State private var dosyayaTasinacakKayit: SifreKaydi? = nil
+    @State private var silinecekDosya: SifreDosyasi? = nil
     @State private var editMode: EditMode = .inactive
     @State private var aramaMetni = ""
     @State private var aramaAktif = false
@@ -69,10 +79,15 @@ struct SifreListesiView: View {
         }
     }
     
+    private var kokKayitlar: [SifreKaydi] {
+        kayitlar.filter { $0.dosya == nil }
+    }
+    
     private var birlestirilmisListe: [ListeOgesi] {
         var items: [ListeOgesi] = []
-        items.append(contentsOf: kayitlar.map { .kayit($0) })
+        items.append(contentsOf: kokKayitlar.map { .kayit($0) })
         items.append(contentsOf: ayraclar.map { .ayrac($0) })
+        items.append(contentsOf: dosyalar.map { .dosya($0) })
         return items.sorted { $0.sira < $1.sira }
     }
     
@@ -88,10 +103,10 @@ struct SifreListesiView: View {
         }
         if let emoji = seciliEmojiFiltresi {
             liste = liste.filter { og in
-                if case .kayit(let k) = og {
-                    return (k.grupEmoji.isEmpty ? "📄" : k.grupEmoji) == emoji
+                switch og {
+                case .kayit(let k): return (k.grupEmoji.isEmpty ? "📄" : k.grupEmoji) == emoji
+                case .ayrac, .dosya: return false
                 }
-                return false
             }
         }
         return liste
@@ -158,7 +173,29 @@ struct SifreListesiView: View {
                                 listedeGizli: settings.listedeGizli,
                                 bildirimTetikle: { msg in gosterBildirim(msg) }
                             )
+                            .draggable(kayit.id.uuidString)
+                            .contextMenu {
+                                if !dosyalar.isEmpty {
+                                    Menu("Dosyaya taşı") {
+                                        ForEach(dosyalar) { d in
+                                            Button {
+                                                kayidiDosyayaTasi(uuid: kayit.id, hedefDosya: d)
+                                            } label: {
+                                                Label(d.baslik.isEmpty ? "Yeni Dosya" : d.baslik, systemImage: "folder")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             .swipeActions(edge: .leading) {
+                                if !dosyalar.isEmpty {
+                                    Button {
+                                        dosyayaTasinacakKayit = kayit
+                                    } label: {
+                                        Label("Dosyaya taşı", systemImage: "folder")
+                                    }
+                                    .tint(.blue)
+                                }
                                 Button {
                                     duzenlenecekKayit = kayit
                                 } label: {
@@ -177,6 +214,21 @@ struct SifreListesiView: View {
                                     }
                                     .tint(.orange)
                                 }
+                        case .dosya(let dosya):
+                            DosyaSatirWithDropView(
+                                dosya: dosya,
+                                bildirimTetikle: gosterBildirim,
+                                kayidiDosyayaTasi: kayidiDosyayaTasi,
+                                onTap: { acilacakDosya = dosya }
+                            )
+                                .swipeActions(edge: .leading) {
+                                    Button {
+                                        duzenlenecekDosya = dosya
+                                    } label: {
+                                        Label("Düzenle", systemImage: "pencil")
+                                    }
+                                    .tint(.orange)
+                                }
                         }
                     }
                     .onDelete { indexSet in
@@ -185,6 +237,9 @@ struct SifreListesiView: View {
                     .onMove { source, dest in
                         tasiOge(from: source, to: dest)
                     }
+                }
+                .navigationDestination(item: $acilacakDosya) { dosya in
+                    DosyaIcerigiView(dosya: dosya, bildirimTetikle: gosterBildirim)
                 }
                 .environment(\.editMode, $editMode)
                 .scrollDismissesKeyboard(.interactively)
@@ -241,6 +296,12 @@ struct SifreListesiView: View {
                             }) {
                                 Image(systemName: "line.3.horizontal")
                             }
+                            Button(action: {
+                                editMode = .inactive
+                                dosyaEkleAcik = true
+                            }) {
+                                Image(systemName: "folder.badge.plus")
+                            }
                         }
                         Button(action: {
                             editMode = .inactive
@@ -262,11 +323,45 @@ struct SifreListesiView: View {
             .sheet(isPresented: $ayracEkleAcik) {
                 AyracEkleView()
             }
+            .sheet(isPresented: $dosyaEkleAcik) {
+                DosyaEkleView()
+            }
             .sheet(item: $duzenlenecekKayit) { kayit in
                 DuzenleView(kayit: kayit)
             }
             .sheet(item: $duzenlenecekAyrac) { ayrac in
                 AyracDuzenleView(ayrac: ayrac)
+            }
+            .sheet(item: $duzenlenecekDosya) { dosya in
+                DosyaDuzenleView(dosya: dosya)
+            }
+            .alert("Dosya silinecek", isPresented: Binding(
+                get: { silinecekDosya != nil },
+                set: { if !$0 { silinecekDosya = nil } }
+            )) {
+                Button("Ana sayfaya taşı") {
+                    dosyayiSil(icerikleriAnaSayfayaTasi: true)
+                }
+                Button("Silinenlere gönder") {
+                    dosyayiSil(icerikleriAnaSayfayaTasi: false)
+                }
+                Button("İptal", role: .cancel) {
+                    silinecekDosya = nil
+                }
+            } message: {
+                Text("Dosyadaki kayıtlar ana sayfaya mı taşınsın yoksa silinenlere mi gönderilsin?")
+            }
+            .sheet(item: $dosyayaTasinacakKayit) { kayit in
+                DosyayaTasiSheet(
+                    kayit: kayit,
+                    dosyalar: dosyalar,
+                    onSecim: { dosya in
+                        kayidiDosyayaTasi(uuid: kayit.id, hedefDosya: dosya)
+                        dosyayaTasinacakKayit = nil
+                        gosterBildirim("Dosyaya eklendi")
+                    },
+                    onIptal: { dosyayaTasinacakKayit = nil }
+                )
             }
             .task {
                 if CryptoHelper.shared.hasLegacyKey() {
@@ -286,9 +381,34 @@ struct SifreListesiView: View {
                 k.silinmeTarihi = Date()
             case .ayrac(let a):
                 context.delete(a)
+            case .dosya(let d):
+                silinecekDosya = d
+                return
             }
         }
         siraYenidenNumarala()
+    }
+    
+    private func dosyayiSil(icerikleriAnaSayfayaTasi: Bool) {
+        guard let d = silinecekDosya else { return }
+        if icerikleriAnaSayfayaTasi {
+            let rootSiralar = kokKayitlar.map(\.sira)
+            let maxSira = rootSiralar.max() ?? -1
+            d.kayitlar?.filter { !$0.silindiMi }.enumerated().forEach { i, k in
+                k.dosya = nil
+                k.dosyaIciSira = 0
+                k.sira = maxSira + 1 + i
+            }
+        } else {
+            d.kayitlar?.forEach {
+                $0.silindiMi = true
+                $0.silinmeTarihi = Date()
+            }
+        }
+        context.delete(d)
+        silinecekDosya = nil
+        siraYenidenNumarala()
+        gosterBildirim(icerikleriAnaSayfayaTasi ? "Dosya silindi, kayıtlar ana sayfaya taşındı" : "Dosya silindi, kayıtlar silinenlere gönderildi")
     }
     
     private func tasiOge(from source: IndexSet, to destination: Int) {
@@ -303,6 +423,7 @@ struct SifreListesiView: View {
             switch og {
             case .kayit(let k): k.sira = i
             case .ayrac(let a): a.sira = i
+            case .dosya(let d): d.sira = i
             }
         }
     }
@@ -313,8 +434,33 @@ struct SifreListesiView: View {
             switch og {
             case .kayit(let k): k.sira = i
             case .ayrac(let a): a.sira = i
+            case .dosya(let d): d.sira = i
             }
         }
+    }
+    
+    private func kayidiDosyayaTasi(uuid: UUID, hedefDosya: SifreDosyasi) {
+        let descriptor = FetchDescriptor<SifreKaydi>(
+            predicate: #Predicate<SifreKaydi> { !$0.silindiMi }
+        )
+        let tumKayitlar = (try? context.fetch(descriptor)) ?? []
+        guard let kayit = tumKayitlar.first(where: { $0.id == uuid }) else { return }
+        let iceridekiler = (hedefDosya.kayitlar ?? []).filter { !$0.silindiMi }
+        let maxSira = iceridekiler.map(\.dosyaIciSira).max() ?? -1
+        kayit.dosya = hedefDosya
+        kayit.dosyaIciSira = maxSira + 1
+        gosterBildirim("Dosyaya eklendi")
+    }
+    
+    private func kayidiDosyayaTasi(providers: [NSItemProvider], hedefDosya: SifreDosyasi) -> Bool {
+        guard let provider = providers.first else { return false }
+        provider.loadObject(ofClass: NSString.self) { obj, _ in
+            guard let uuidStr = obj as? String, let uuid = UUID(uuidString: uuidStr) else { return }
+            Task { @MainActor in
+                kayidiDosyayaTasi(uuid: uuid, hedefDosya: hedefDosya)
+            }
+        }
+        return true
     }
     
     private func gosterBildirim(_ mesaj: String = "Kopyalandı") {
@@ -325,6 +471,60 @@ struct SifreListesiView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             withAnimation {
                 bildirimGoster = false
+            }
+        }
+    }
+}
+
+// MARK: - Dosya Satır
+private struct DosyaSatirWithDropView: View {
+    let dosya: SifreDosyasi
+    let bildirimTetikle: (String) -> Void
+    let kayidiDosyayaTasi: (UUID, SifreDosyasi) -> Void
+    let onTap: () -> Void
+    
+    var body: some View {
+        Button(action: onTap) {
+            DosyaSatiriView(dosya: dosya)
+                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Color.blue.opacity(0.06))
+    }
+}
+
+// MARK: - Dosyaya Taşı Sheet
+private struct DosyayaTasiSheet: View {
+    let kayit: SifreKaydi
+    let dosyalar: [SifreDosyasi]
+    let onSecim: (SifreDosyasi) -> Void
+    let onIptal: () -> Void
+    
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(dosyalar) { dosya in
+                    Button {
+                        onSecim(dosya)
+                    } label: {
+                        HStack {
+                            Text(dosya.emoji)
+                                .font(.title2)
+                            Text(dosya.baslik.isEmpty ? "Yeni Dosya" : dosya.baslik)
+                                .foregroundColor(.primary)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Dosyaya taşı")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("İptal") {
+                        onIptal()
+                    }
+                }
             }
         }
     }

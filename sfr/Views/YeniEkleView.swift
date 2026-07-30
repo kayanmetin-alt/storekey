@@ -13,6 +13,7 @@ struct YeniEkleView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var context
     @StateObject private var settings = SettingsManager.shared
+    var hedefDosya: SifreDosyasi? = nil
     
     @State private var ad = ""
     @State private var pass = ""
@@ -154,11 +155,20 @@ struct YeniEkleView: View {
         Task {
             do {
                 let enc = try CryptoHelper.shared.encrypt(pass)
-                let mevcutSayi = try? context.fetchCount(FetchDescriptor<SifreKaydi>())
-                let sira = mevcutSayi ?? 0
-                
+                let kayit: SifreKaydi
+                if let dosya = hedefDosya {
+                    let iceridekiler = (dosya.kayitlar ?? []).filter { !$0.silindiMi }
+                    let dosyaIciSira = (iceridekiler.map(\.dosyaIciSira).max() ?? -1) + 1
+                    kayit = SifreKaydi(siteAdi: ad, sifreliVeri: enc, sira: 0, grupEmoji: seciliGrupEmoji, dosya: dosya)
+                    kayit.dosyaIciSira = dosyaIciSira
+                } else {
+                    let mevcutSayi = try? context.fetchCount(FetchDescriptor<SifreKaydi>(
+                        predicate: #Predicate { $0.dosya == nil }
+                    ))
+                    kayit = SifreKaydi(siteAdi: ad, sifreliVeri: enc, sira: mevcutSayi ?? 0, grupEmoji: seciliGrupEmoji)
+                }
                 await MainActor.run {
-                    context.insert(SifreKaydi(siteAdi: ad, sifreliVeri: enc, sira: sira, grupEmoji: seciliGrupEmoji))
+                    context.insert(kayit)
                     isLoading = false
                     dismiss()
                 }

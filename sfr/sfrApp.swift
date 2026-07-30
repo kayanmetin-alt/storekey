@@ -13,7 +13,7 @@ struct SifreKutusuApp: App {
                 isStoredInMemoryOnly: false,
                 cloudKitDatabase: iCloudAktif ? .automatic : .none
             )
-            modelContainer = try ModelContainer(for: SifreKaydi.self, SifreAyraci.self, configurations: config)
+            modelContainer = try ModelContainer(for: SifreKaydi.self, SifreAyraci.self, SifreDosyasi.self, configurations: config)
         } catch {
             if iCloudAktif {
                 do {
@@ -21,7 +21,7 @@ struct SifreKutusuApp: App {
                         isStoredInMemoryOnly: false,
                         cloudKitDatabase: .none
                     )
-                    modelContainer = try ModelContainer(for: SifreKaydi.self, SifreAyraci.self, configurations: localConfig)
+                    modelContainer = try ModelContainer(for: SifreKaydi.self, SifreAyraci.self, SifreDosyasi.self, configurations: localConfig)
                     print("⚠️ iCloud yüklenemedi, yerel depolama kullanılıyor: \(error.localizedDescription)")
                 } catch {
                     fatalError("ModelContainer oluşturulamadı: \(error)")

@@ -20,8 +20,10 @@ final class SifreKaydi {
     var silindiMi: Bool = false
     var silinmeTarihi: Date?
     var grupEmoji: String = "📄"
+    var dosyaIciSira: Int = 0
+    var dosya: SifreDosyasi?
     
-    init(siteAdi: String, sifreliVeri: String, sira: Int = 0, grupEmoji: String = "📄") {
+    init(siteAdi: String, sifreliVeri: String, sira: Int = 0, grupEmoji: String = "📄", dosya: SifreDosyasi? = nil) {
         self.id = UUID()
         self.siteAdi = siteAdi
         self.sifreliVeri = sifreliVeri
@@ -29,5 +31,6 @@ final class SifreKaydi {
         self.gecmisSifreler = []
         self.sira = sira
         self.grupEmoji = grupEmoji
+        self.dosya = dosya
     }
 }

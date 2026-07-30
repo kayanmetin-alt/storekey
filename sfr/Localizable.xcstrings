@@ -1,5 +1,5 @@
 {
-  "sourceLanguage" : "tr",
+  "sourceLanguage" : "en",
   "strings" : {
     "" : {
 
@@ -29,6 +29,9 @@
           }
         }
       }
+    },
+    "%lld kayıt" : {
+
     },
     "%lld saniye bekleyin" : {
       "comment" : "A countdown timer displayed when the system is locked. The number of seconds remaining is shown.",
@@ -128,6 +131,27 @@
             "value" : "Cambiar Contraseña Maestra"
           }
         }
+      }
+    },
+    "Ana sayfadaki şifreleri simgeye tıklayarak listeleyebilir veya yeni şifre ekleyebilirsiniz." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Tippen Sie auf das Symbol, um Passwörter von der Startseite anzuzeigen oder neue hinzuzufügen." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap the icon to list passwords from the main page or add new ones." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Toca el icono para listar contraseñas de la página principal o añadir nuevas." } }
+      }
+    },
+    "Ana sayfadan ekle" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Von Startseite hinzufügen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add from main page" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir desde página principal" } }
+      }
+    },
+    "Ana sayfaya taşı" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zur Startseite verschieben" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move to main page" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mover a página principal" } }
       }
     },
     "Anahtar oluşturma başarısız" : {
@@ -390,6 +414,69 @@
             "value" : "Continuar"
           }
         }
+      }
+    },
+    "Dışarı Taşı" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nach außen verschieben" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move out" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mover fuera" } }
+      }
+    },
+    "Dosya adı" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dateiname" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "File name" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Nombre del archivo" } }
+      }
+    },
+    "Dosya Bilgisi" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dateiinformationen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "File info" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Info del archivo" } }
+      }
+    },
+    "Dosya Ekle" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Datei hinzufügen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add file" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir archivo" } }
+      }
+    },
+    "Dosya İçeriği" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dateiinhalt" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "File contents" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Contenido del archivo" } }
+      }
+    },
+    "Dosya silinecek" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Datei wird gelöscht" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "File will be deleted" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El archivo se eliminará" } }
+      }
+    },
+    "Dosyadaki kayıtlar ana sayfaya mı taşınsın yoksa silinenlere mi gönderilsin?" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sollen die Einträge zur Startseite verschoben oder in den Papierkorb verschoben werden?" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Should the records be moved to the main page or sent to deleted?" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "¿Los registros deben moverse a la página principal o enviarse a eliminados?" } }
+      }
+    },
+    "Dosyaya taşı" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "In Datei verschieben" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move to file" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mover al archivo" } }
+      }
+    },
+    "Dosyayı Düzenle" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Datei bearbeiten" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit file" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Editar archivo" } }
       }
     },
     "Düzenle" : {
@@ -1495,11 +1582,21 @@
         }
       }
     },
+    "Sil" : {
+
+    },
     "Silinen Şifreler (30 gün)" : {
 
     },
     "Silinen şifreler 30 gün içinde geri yüklenebilir. Bu süre sonunda kalıcı olarak silinir." : {
 
+    },
+    "Silinenlere gönder" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "In Papierkorb verschieben" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send to deleted" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Enviar a eliminados" } }
+      }
     },
     "Şimdi Yedekle" : {
       "localizations" : {
@@ -1522,6 +1619,9 @@
           }
         }
       }
+    },
+    "Simge" : {
+
     },
     "Sistem Kilitlendi" : {
       "comment" : "A title displayed when the system is locked.",

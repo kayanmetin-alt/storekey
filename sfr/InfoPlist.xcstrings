@@ -1,5 +1,5 @@
 {
-  "sourceLanguage" : "tr",
+  "sourceLanguage" : "en",
   "strings" : {
     "CFBundleDisplayName" : {
       "extractionState" : "manual",
@@ -37,12 +37,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Password Vault"
+            "value" : "Şifre Kasası"
           }
         },
         "tr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "needs_review",
             "value" : "Şifre Kasası"
           }
         }
