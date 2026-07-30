@@ -31,8 +31,8 @@ class CryptoHelper {
     // MARK: - Session Management
     
     /// Paroladan key türetir ve session'a set eder (giriş sonrası)
-    func setSession(fromPassword password: String) {
-        sessionKey = deriveKey(from: password)
+    func setSession(fromPassword password: String) throws {
+        sessionKey = try deriveKey(from: password)
     }
     
     /// Session key'i temizler (kilitlenme / arka plan)
@@ -43,10 +43,10 @@ class CryptoHelper {
     // MARK: - Key Derivation
     
     /// Paroladan PBKDF2-benzeri key türetir (aynı parola = aynı key, cihazlar arası uyum)
-    func deriveKey(from password: String) -> SymmetricKey {
+    func deriveKey(from password: String) throws -> SymmetricKey {
         guard let passwordData = password.data(using: .utf8),
               let saltData = KeyDerivation.salt.data(using: .utf8) else {
-            return SymmetricKey(size: .bits256)
+            throw CryptoError.invalidData
         }
         
         var data = passwordData + saltData
@@ -225,24 +225,41 @@ class CryptoHelper {
     
     // MARK: - Parola Değişikliği (Atomik, yarım kalırsa kurtarılabilir)
     
-    /// Yarım kalan parola değişikliğinden kurtarır. Veriler yeni parola ile şifrelenmişse pending'i ana parola yapar.
+    /// Yarım kalan parola değişikliğinden kurtarır.
+    /// Pending key ile tüm (boş olmayan) kayıtlar çözülürse veya kasa boşsa pending'i ana parola yapar.
     func recoverPendingPasswordChangeIfNeeded(context: ModelContext) {
         guard let pendingPass = try? getPendingPassword() else { return }
-        let pendingKey = deriveKey(from: pendingPass)
-        
-        let descriptor = FetchDescriptor<SifreKaydi>()
-        guard let kayitlar = try? context.fetch(descriptor),
-              let ilk = kayitlar.first else {
+        guard let pendingKey = try? deriveKey(from: pendingPass) else {
             deletePendingPassword()
             return
         }
         
+        let descriptor = FetchDescriptor<SifreKaydi>()
+        guard let kayitlar = try? context.fetch(descriptor) else { return }
+        
+        let nonEmpty = kayitlar.filter { !$0.sifreliVeri.isEmpty }
+        
+        // Boş kasa veya yalnızca boş kayıtlar: pending'i güvenle yükselt
+        if nonEmpty.isEmpty {
+            do {
+                try saveUserPassword(pendingPass)
+                deletePendingPassword()
+                try setSession(fromPassword: pendingPass)
+            } catch {
+                // Pending bırakılır; bir sonraki açılışta tekrar denenecek
+            }
+            return
+        }
+        
         do {
-            _ = try decrypt(ilk.sifreliVeri, with: pendingKey)
+            for kayit in nonEmpty {
+                _ = try decrypt(kayit.sifreliVeri, with: pendingKey)
+            }
             try saveUserPassword(pendingPass)
             deletePendingPassword()
-            setSession(fromPassword: pendingPass)
+            try setSession(fromPassword: pendingPass)
         } catch {
+            // Tümü çözülemedi → veriler hâlâ eski parolada; pending'i temizle
             deletePendingPassword()
         }
     }
@@ -282,63 +299,87 @@ class CryptoHelper {
     }
     
     /// Parola değiştiğinde tüm kayıtları yeni paroladan türetilen key ile yeniden şifreler.
-    /// Önce yeni parolayı geçici olarak kaydeder; kesinti olursa recoverPendingPasswordChangeIfNeeded ile kurtarılır.
+    /// Önce bellekte tüm güncellemeleri hazırlar; herhangi biri başarısız olursa commit/saveUserPassword yapılmaz.
     func reEncryptAllRecords(context: ModelContext, oldPassword: String, newPassword: String) throws {
         try savePendingPassword(newPassword)
         
-        let oldKey = deriveKey(from: oldPassword)
-        let newKey = deriveKey(from: newPassword)
-        
-        let descriptor = FetchDescriptor<SifreKaydi>()
-        let kayitlar = try context.fetch(descriptor)
-        
-        for kayit in kayitlar {
-            do {
-                let cozulmus = try decrypt(kayit.sifreliVeri, with: oldKey)
-                kayit.sifreliVeri = try encrypt(cozulmus, with: newKey)
-            } catch { continue }
+        do {
+            let oldKey = try deriveKey(from: oldPassword)
+            let newKey = try deriveKey(from: newPassword)
             
-            var yeniGecmis: [String] = []
-            for eski in kayit.gecmisSifreler {
-                if let coz = try? decrypt(eski, with: oldKey),
-                   let yeni = try? encrypt(coz, with: newKey) {
+            let descriptor = FetchDescriptor<SifreKaydi>()
+            let kayitlar = try context.fetch(descriptor)
+            
+            var prepared: [(SifreKaydi, String, [String])] = []
+            prepared.reserveCapacity(kayitlar.count)
+            
+            for kayit in kayitlar {
+                let cozulmus = try decrypt(kayit.sifreliVeri, with: oldKey)
+                let yeniSifreli = try encrypt(cozulmus, with: newKey)
+                
+                var yeniGecmis: [String] = []
+                yeniGecmis.reserveCapacity(kayit.gecmisSifreler.count)
+                for eski in kayit.gecmisSifreler {
+                    let coz = try decrypt(eski, with: oldKey)
+                    let yeni = try encrypt(coz, with: newKey)
                     yeniGecmis.append(yeni)
                 }
+                prepared.append((kayit, yeniSifreli, yeniGecmis))
             }
-            kayit.gecmisSifreler = yeniGecmis
+            
+            for (kayit, yeniSifreli, yeniGecmis) in prepared {
+                kayit.sifreliVeri = yeniSifreli
+                kayit.gecmisSifreler = yeniGecmis
+            }
+            
+            try context.save()
+            try saveUserPassword(newPassword)
+            deletePendingPassword()
+        } catch let error as CryptoError {
+            throw error
+        } catch {
+            throw CryptoError.reencryptionFailed
         }
-        
-        try context.save()
-        try saveUserPassword(newPassword)
-        deletePendingPassword()
     }
     
     // MARK: - Migration (Legacy Random Key → Password-Derived)
     
-    /// Eski rastgele key ile şifrelenmiş kayıtları parola türetilmiş key ile yeniden şifreler
+    /// Eski rastgele key ile şifrelenmiş kayıtları parola türetilmiş key ile yeniden şifreler (fail-closed).
     func runMigrationIfNeeded(context: ModelContext) throws {
         guard hasLegacyKey(), let key = sessionKey else { return }
         
-        let descriptor = FetchDescriptor<SifreKaydi>()
-        let kayitlar = try context.fetch(descriptor)
-        
-        for kayit in kayitlar {
-            do {
-                let cozulmus = try decryptWithLegacyKey(kayit.sifreliVeri)
-                kayit.sifreliVeri = try encrypt(cozulmus, with: key)
-            } catch { continue }
+        do {
+            let descriptor = FetchDescriptor<SifreKaydi>()
+            let kayitlar = try context.fetch(descriptor)
             
-            var yeniGecmis: [String] = []
-            for eski in kayit.gecmisSifreler {
-                if let coz = try? decryptWithLegacyKey(eski),
-                   let yeni = try? encrypt(coz, with: key) {
+            var prepared: [(SifreKaydi, String, [String])] = []
+            prepared.reserveCapacity(kayitlar.count)
+            
+            for kayit in kayitlar {
+                let cozulmus = try decryptWithLegacyKey(kayit.sifreliVeri)
+                let yeniSifreli = try encrypt(cozulmus, with: key)
+                
+                var yeniGecmis: [String] = []
+                yeniGecmis.reserveCapacity(kayit.gecmisSifreler.count)
+                for eski in kayit.gecmisSifreler {
+                    let coz = try decryptWithLegacyKey(eski)
+                    let yeni = try encrypt(coz, with: key)
                     yeniGecmis.append(yeni)
                 }
+                prepared.append((kayit, yeniSifreli, yeniGecmis))
             }
-            kayit.gecmisSifreler = yeniGecmis
+            
+            for (kayit, yeniSifreli, yeniGecmis) in prepared {
+                kayit.sifreliVeri = yeniSifreli
+                kayit.gecmisSifreler = yeniGecmis
+            }
+            
+            try context.save()
+            deleteLegacyKey()
+        } catch let error as CryptoError {
+            throw error
+        } catch {
+            throw CryptoError.migrationFailed
         }
-        
-        try context.save()
-        deleteLegacyKey()
     }
 }

@@ -17,7 +17,7 @@ class SettingsRepository(private val context: Context) {
         SettingsState(
             installed = p[Keys.installed] ?: false,
             useBiometric = p[Keys.useBiometric] ?: true,
-            securityLockEnabled = p[Keys.securityLockEnabled] ?: false,
+            securityLockEnabled = p[Keys.securityLockEnabled] ?: true,
             autoLockEnabled = p[Keys.autoLockEnabled] ?: true,
             failedAttempts = p[Keys.failedAttempts] ?: 0,
             lockoutEndEpochSec = p[Keys.lockoutEndEpochSec] ?: 0L,
@@ -32,6 +32,23 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setInstalled(value: Boolean) {
         context.settingsDataStore.edit { it[Keys.installed] = value }
+    }
+
+    /**
+     * Atomic first-run setup write so mid-setup DataStore emissions never appear
+     * as installed=false with recovery/lock already set (wipe race).
+     */
+    suspend fun completeSetup(
+        recoveryQuestion: String,
+        recoveryAnswer: String,
+        securityLockEnabled: Boolean = true,
+    ) {
+        context.settingsDataStore.edit {
+            it[Keys.recoveryQuestion] = recoveryQuestion
+            it[Keys.recoveryAnswer] = recoveryAnswer
+            it[Keys.securityLockEnabled] = securityLockEnabled
+            it[Keys.installed] = true
+        }
     }
 
     suspend fun setUseBiometric(value: Boolean) {

@@ -240,8 +240,7 @@ struct AyarlarView: View {
                                 oldPassword: eskiParola,
                                 newPassword: yeniParola
                             )
-                            try CryptoHelper.shared.saveUserPassword(yeniParola)
-                            CryptoHelper.shared.setSession(fromPassword: yeniParola)
+                            try CryptoHelper.shared.setSession(fromPassword: yeniParola)
                             
                             await MainActor.run {
                                 mesaj = ""
@@ -294,8 +293,13 @@ struct AyarlarView: View {
                     do {
                         try context.delete(model: SifreKaydi.self)
                         try context.delete(model: SifreAyraci.self)
-                        CryptoHelper.shared.resetKeychain()
+                        try context.delete(model: SifreDosyasi.self)
+                        settings.guvenlikSorusu = ""
+                        settings.guvenlikCevabi = ""
+                        settings.resetLockoutCounters()
                         settings.uygulamaKuruldu = false
+                        CryptoHelper.shared.resetKeychain()
+                        CryptoHelper.shared.clearSession()
                         anaParolaVarMi = false
                         kilitAcildi = false
                         isLoading = false

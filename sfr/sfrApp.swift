@@ -6,7 +6,7 @@ struct SifreKutusuApp: App {
     let modelContainer: ModelContainer
     
     init() {
-        let iCloudAktif = UserDefaults.standard.object(forKey: UserDefaultsKeys.iCloudSyncEnabled) as? Bool ?? true
+        let iCloudAktif = UserDefaults.standard.object(forKey: UserDefaultsKeys.iCloudSyncEnabled) as? Bool ?? false
         
         do {
             let config = ModelConfiguration(

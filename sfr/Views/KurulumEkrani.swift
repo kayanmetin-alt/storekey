@@ -172,7 +172,7 @@ struct KurulumEkrani: View {
         Task {
             do {
                 try CryptoHelper.shared.saveUserPassword(yeniParola)
-                CryptoHelper.shared.setSession(fromPassword: yeniParola)
+                try CryptoHelper.shared.setSession(fromPassword: yeniParola)
                 settings.guvenlikSorusu = soru
                 settings.guvenlikCevabi = cevap
                 settings.uygulamaKuruldu = true

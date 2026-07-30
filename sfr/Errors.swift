@@ -15,6 +15,8 @@ enum CryptoError: LocalizedError {
     case decryptionFailed(Error)
     case keychainError(OSStatus)
     case keyGenerationFailed
+    case reencryptionFailed
+    case migrationFailed
     
     var errorDescription: String? {
         switch self {
@@ -28,6 +30,10 @@ enum CryptoError: LocalizedError {
             return String(format: NSLocalizedString("Keychain hatası: %d", comment: "Keychain error"), status)
         case .keyGenerationFailed:
             return NSLocalizedString("Anahtar oluşturma başarısız", comment: "Key generation failed")
+        case .reencryptionFailed:
+            return NSLocalizedString("Yeniden şifreleme tamamlanamadı. Parola değiştirilmedi.", comment: "Re-encryption failed closed")
+        case .migrationFailed:
+            return NSLocalizedString("Veri migrasyonu tamamlanamadı. İşlem iptal edildi.", comment: "Migration failed closed")
         }
     }
 }

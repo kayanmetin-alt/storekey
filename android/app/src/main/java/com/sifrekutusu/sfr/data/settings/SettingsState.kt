@@ -5,7 +5,7 @@ data class SettingsState(
 
     // Security
     val useBiometric: Boolean = true,
-    val securityLockEnabled: Boolean = false,
+    val securityLockEnabled: Boolean = true,
     val autoLockEnabled: Boolean = true,
 
     // Lockout

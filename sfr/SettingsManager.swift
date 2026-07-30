@@ -27,7 +27,7 @@ class SettingsManager: ObservableObject {
         
         uygulamaKuruldu = userDefaults.bool(forKey: UserDefaultsKeys.uygulamaKuruldu)
         faceIdKullan = userDefaults.bool(forKey: UserDefaultsKeys.faceIdKullan)
-        guvenlikKilidiAktif = userDefaults.bool(forKey: UserDefaultsKeys.guvenlikKilidiAktif)
+        guvenlikKilidiAktif = userDefaults.object(forKey: UserDefaultsKeys.guvenlikKilidiAktif) as? Bool ?? true
         otomatikKilitAktif = userDefaults.bool(forKey: UserDefaultsKeys.otomatikKilitAktif)
         yanlisGirisSayisi = userDefaults.integer(forKey: UserDefaultsKeys.yanlisGirisSayisi)
         kilitBitisZamani = userDefaults.double(forKey: UserDefaultsKeys.kilitBitisZamani)
@@ -38,7 +38,7 @@ class SettingsManager: ObservableObject {
         eskiSifreleriSakla = userDefaults.bool(forKey: UserDefaultsKeys.eskiSifreleriSakla)
         listedeGizli = userDefaults.bool(forKey: UserDefaultsKeys.listedeGizli)
         seciliEmojiler = (userDefaults.array(forKey: UserDefaultsKeys.seciliEmojiler) as? [String]) ?? SifreGrubu.varsayilanGruplar.map(\.emoji)
-        iCloudSyncEnabled = userDefaults.object(forKey: UserDefaultsKeys.iCloudSyncEnabled) as? Bool ?? true
+        iCloudSyncEnabled = userDefaults.object(forKey: UserDefaultsKeys.iCloudSyncEnabled) as? Bool ?? false
         sonYedeklemeTarihi = userDefaults.object(forKey: UserDefaultsKeys.sonYedeklemeTarihi) as? Date
     }
     
@@ -57,7 +57,7 @@ class SettingsManager: ObservableObject {
             userDefaults.set(faceIdKullan, forKey: UserDefaultsKeys.faceIdKullan)
         }
     }
-    @Published var guvenlikKilidiAktif = false {
+    @Published var guvenlikKilidiAktif = true {
         didSet {
             guard !isLoadingSettings else { return }
             userDefaults.set(guvenlikKilidiAktif, forKey: UserDefaultsKeys.guvenlikKilidiAktif)
@@ -132,7 +132,7 @@ class SettingsManager: ObservableObject {
     }
     
     // MARK: - iCloud Sync
-    @Published var iCloudSyncEnabled: Bool = true {
+    @Published var iCloudSyncEnabled: Bool = false {
         didSet {
             guard !isLoadingSettings else { return }
             userDefaults.set(iCloudSyncEnabled, forKey: UserDefaultsKeys.iCloudSyncEnabled)

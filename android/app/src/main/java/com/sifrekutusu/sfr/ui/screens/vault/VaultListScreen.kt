@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Reorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,17 +30,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sifrekutusu.sfr.data.db.PasswordRecord
 import com.sifrekutusu.sfr.ui.LocalAppContainer
 import kotlinx.coroutines.launch
 
@@ -62,6 +67,31 @@ fun VaultListScreen(
     val search by vm.search.collectAsStateWithLifecycle()
     val expandedId by vm.expandedId.collectAsStateWithLifecycle()
     val reorderMode by vm.reorderMode.collectAsStateWithLifecycle()
+
+    var pendingDelete by remember { mutableStateOf<PasswordRecord?>(null) }
+
+    pendingDelete?.let { record ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("Kaydı Sil") },
+            text = {
+                Text(
+                    "\"${record.siteName}\" kaydı kalıcı olarak silinecektir. Bu işlem geri alınamaz."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        vm.delete(record)
+                        pendingDelete = null
+                    }
+                ) { Text("Sil") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text("İptal") }
+            },
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -129,7 +159,7 @@ fun VaultListScreen(
                                         IconButton(onClick = { onOpenEdit(item.id) }) {
                                             Icon(Icons.Filled.Edit, contentDescription = null)
                                         }
-                                        IconButton(onClick = { vm.delete(item) }) {
+                                        IconButton(onClick = { pendingDelete = item }) {
                                             Icon(Icons.Filled.Delete, contentDescription = null)
                                         }
                                     }

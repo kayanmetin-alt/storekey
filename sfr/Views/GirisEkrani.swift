@@ -177,11 +177,15 @@ struct GirisEkrani: View {
                 
                 await MainActor.run {
                     if girilen == gercek {
-                        settings.resetLockoutCounters()
-                        CryptoHelper.shared.setSession(fromPassword: girilen)
-                        hideKeyboard()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            kilitAcildi = true
+                        do {
+                            settings.resetLockoutCounters()
+                            try CryptoHelper.shared.setSession(fromPassword: girilen)
+                            hideKeyboard()
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                kilitAcildi = true
+                            }
+                        } catch {
+                            errorMessage = "Oturum açılamadı. Lütfen tekrar deneyin."
                         }
                     } else {
                         errorMessage = "Yanlış parola"
@@ -232,10 +236,10 @@ struct GirisEkrani: View {
                     do {
                         let pass = try CryptoHelper.shared.getUserPassword()
                         settings.resetLockoutCounters()
-                        CryptoHelper.shared.setSession(fromPassword: pass)
+                        try CryptoHelper.shared.setSession(fromPassword: pass)
                         kilitAcildi = true
                     } catch {
-                        // Parola alınamazsa Face ID ile açılamaz
+                        // Parola/oturum açılamazsa Face ID ile açılamaz
                     }
                 }
             }

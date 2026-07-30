@@ -57,9 +57,12 @@ fun SetupScreen(
         scope.launch {
             try {
                 container.secureStore.saveUserPassword(password)
-                container.settingsRepository.setRecoveryQuestion(question.trim())
-                container.settingsRepository.setRecoveryAnswer(answer)
-                container.settingsRepository.setInstalled(true)
+                // Single atomic DataStore edit: recovery + lock + installed=true
+                container.settingsRepository.completeSetup(
+                    recoveryQuestion = question.trim(),
+                    recoveryAnswer = answer,
+                    securityLockEnabled = true,
+                )
                 loading = false
                 onSetupCompleted()
             } catch (t: Throwable) {

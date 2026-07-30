@@ -10,36 +10,42 @@ agents:
     role: ana-koordinator
     version: 1
     status: active
-    slice: all-phases
-    notes: Owns merge report, roster, approval breakpoints
+    slice: faz-B-breakpoint
+    notes: Faz A committed; awaiting user on crypto redesign before Faz B
 
   - id: implementer-ios-a
     role: implementer
     version: 1
-    status: active
+    status: archived
     slice: faz-A-ios
-    notes: Recovery re-encrypt, fail-closed crypto, iCloud, wipe
+    notes: Merged via Faz A commit after reviewer-a-v2 APPROVE
 
   - id: implementer-android-a
     role: implementer
     version: 1
-    status: active
+    status: archived
     slice: faz-A-android
-    notes: Boot wipe guard, delete confirm, lockout defaults
+    notes: Merged via Faz A commit after reviewer-a-v2 APPROVE
 
   - id: reviewer-a
     role: independent-reviewer
     version: 1
-    status: idle
+    status: archived
     slice: faz-A
-    notes: Spawn after implementers finish; cannot be same as implementer
+    notes: REQUEST_CHANGES — wipe race
+
+  - id: reviewer-a-v2
+    role: independent-reviewer
+    version: 2
+    status: archived
+    slice: faz-A-wipe-fix
+    notes: APPROVE_FOR_COMMIT
 
   - id: security
     role: security
     version: 1
     status: archived
     slice: initial-audit
-    notes: Audit complete; findings merged into coordinator report
 
   - id: data-integrity
     role: data-integrity

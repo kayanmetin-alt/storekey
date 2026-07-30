@@ -6,9 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 // MARK: - Recovery View
 struct KurtarmaView: View {
+    @Environment(\.modelContext) private var modelContext
     @Binding var kurtarmaModu: Bool
     @StateObject private var settings = SettingsManager.shared
     
@@ -203,7 +205,14 @@ struct KurtarmaView: View {
         
         Task {
             do {
-                try CryptoHelper.shared.saveUserPassword(yeniParola)
+                // Eski parolayı okumadan yenisini yazma — kayıtlar önce yeniden şifrelenmeli
+                let eskiParola = try CryptoHelper.shared.getUserPassword()
+                try CryptoHelper.shared.reEncryptAllRecords(
+                    context: modelContext,
+                    oldPassword: eskiParola,
+                    newPassword: yeniParola
+                )
+                try CryptoHelper.shared.setSession(fromPassword: yeniParola)
                 settings.kurtarmaYanlisSayisi = 0
                 settings.kurtarmaKilitBitis = 0
                 
@@ -217,7 +226,7 @@ struct KurtarmaView: View {
                     if let cryptoError = error as? CryptoError {
                         mesaj = cryptoError.localizedDescription
                     } else {
-                        mesaj = "Parola sıfırlanamadı. Lütfen tekrar deneyin."
+                        mesaj = "Kayıtlar yeniden şifrelenemedi; yeni parola kaydedilmedi. Lütfen tekrar deneyin."
                     }
                 }
             }
